@@ -12,6 +12,12 @@
       "name": "Syndicate Corp."
     }
   ],
+  "roleplayRoles": [
+    {
+      "id": "1424707269500600320",
+      "name": "Syndicate Team"
+    }
+  ],
   "allowInstalledBuildLaunch": true,
   "notices": {
     "en": "Discord sign-in is required to download closed-beta builds and updates. This requirement is temporary: when Force Bond becomes publicly available, sign-in will be removed and everyone will be able to download and play. Builds you have already downloaded remain playable if your beta access ends.",

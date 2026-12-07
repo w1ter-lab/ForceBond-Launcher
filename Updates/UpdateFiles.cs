@@ -10,7 +10,7 @@ internal sealed record UpdateSource(string ManifestUrl, string PublicKeyPem)
     public bool Enabled => !string.IsNullOrWhiteSpace(ManifestUrl) && !string.IsNullOrWhiteSpace(PublicKeyPem);
 }
 internal sealed record PackageFile(string Path, long Size, string Sha256);
-internal sealed record ReleaseManifest(int Schema, string Version, string Notes, string PackageUrl, long PackageSize, string PackageSha256, PackageFile[] Files);
+internal sealed record ReleaseManifest(int Schema, string Version, string Notes, string PackageUrl, long PackageSize, string PackageSha256, PackageFile[] Files, string? Product = null);
 internal sealed record SignedRelease(string Payload, string Signature);
 internal sealed record CurrentRelease(string Folder, SignedRelease Release);
 internal sealed record PendingActivation(string? Previous, int InstallerPid, long InstallerStart);
@@ -18,7 +18,7 @@ internal static class UpdateFiles
 {
     public const long MaxPackage = 768L * 1024 * 1024;
     public const long MaxExpanded = 1536L * 1024 * 1024;
-    public static string Root => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KOTOR2_Coop", "Updates");
+    public static string Root => Path.Combine(Environment.GetEnvironmentVariable("FORCEBOND_DATA_DIR") is { Length: > 0 } folder ? folder : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KOTOR2_Coop"), "Updates");
     public static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true, WriteIndented = true };
     public static T Read<T>(string path) => JsonSerializer.Deserialize<T>(File.ReadAllBytes(path), Json) ?? throw new InvalidDataException("Invalid update data.");
     public static void WriteAtomic<T>(string path, T value)
@@ -65,19 +65,23 @@ internal static class UpdateFiles
         return Convert.ToHexString(SHA256.HashData(stream));
     }
     public static bool SameHash(string left, string right) => string.Equals(left, right, StringComparison.OrdinalIgnoreCase);
-    public static ReleaseManifest Verify(SignedRelease signed, string publicKey)
+    public static ReleaseManifest Verify(SignedRelease signed, string publicKey) => VerifyWith(signed, publicKey, Validate);
+    // Checks the signature, then lets the caller's product rules judge the manifest.
+    public static ReleaseManifest VerifyWith(SignedRelease signed, string publicKey, Action<ReleaseManifest> validate, int maxPayload = 2 * 1024 * 1024)
     {
         byte[] data = Convert.FromBase64String(signed.Payload), signature = Convert.FromBase64String(signed.Signature);
-        if (data.Length > 2 * 1024 * 1024) throw new InvalidDataException("Update manifest too large.");
+        if (data.Length > maxPayload) throw new InvalidDataException("Update manifest too large.");
         using var rsa = RSA.Create(); rsa.ImportFromPem(publicKey);
         if (rsa.KeySize < 2048 || !rsa.VerifyData(data, signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1))
             throw new InvalidDataException("Update signature is not valid.");
         var manifest = JsonSerializer.Deserialize<ReleaseManifest>(data, Json) ?? throw new InvalidDataException("Missing update manifest.");
-        Validate(manifest);
+        validate(manifest);
         return manifest;
     }
     public static void Validate(ReleaseManifest m)
     {
+        // Co-op manifests carry no Product, or "coop". Another product's release is never a Co-op update.
+        if (m.Product is not null && m.Product != "coop") throw new InvalidDataException("This release belongs to a different product.");
         if (m.Schema != 1 || m.Files is null || m.Files.Length is < 3 or > 10000 || m.PackageSize is <= 0 or > MaxPackage ||
             m.Notes is null || m.Notes.Length > 12000 || !Regex.IsMatch(m.PackageSha256 ?? "", "^[a-fA-F0-9]{64}$"))
             throw new InvalidDataException("Invalid update manifest.");
@@ -97,19 +101,20 @@ internal static class UpdateFiles
         if (size > MaxExpanded || !unique.Contains("ForceBond.exe") || !unique.Contains("ForceBond.Updater.exe") || !payload)
             throw new InvalidDataException("Incomplete Force Bond package.");
     }
-    public static void ExtractVerified(string zip, string destination, ReleaseManifest m)
+    public static void ExtractVerified(string zip, string destination, ReleaseManifest m, Func<string, string>? safePath = null)
     {
+        Func<string, string> safe = safePath ?? SafeRelative;
         if (new FileInfo(zip).Length != m.PackageSize || !SameHash(Hash(zip), m.PackageSha256)) throw new InvalidDataException("Downloaded package is damaged.");
         NoLinks(destination);
         if (Directory.Exists(destination)) throw new IOException("Update destination already exists.");
         using var archive = ZipFile.OpenRead(zip);
-        var expected = m.Files.ToDictionary(f => SafeRelative(f.Path), StringComparer.OrdinalIgnoreCase);
+        var expected = m.Files.ToDictionary(f => safe(f.Path), StringComparer.OrdinalIgnoreCase);
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         // Validate the entire directory before writing any executable.
         foreach (var entry in archive.Entries)
         {
-            if (entry.FullName.EndsWith('/')) { SafeRelative(entry.FullName.TrimEnd('/') + "/placeholder"); continue; }
-            string name = SafeRelative(entry.FullName);
+            if (entry.FullName.EndsWith('/')) { safe(entry.FullName.TrimEnd('/') + "/placeholder"); continue; }
+            string name = safe(entry.FullName);
             if (!seen.Add(name) || !expected.TryGetValue(name, out var f) || f.Size != entry.Length || ((entry.ExternalAttributes >> 16) & 0xF000) == 0xA000)
                 throw new InvalidDataException("Archive does not match its signed file list.");
         }
@@ -117,7 +122,7 @@ internal static class UpdateFiles
         Directory.CreateDirectory(destination);
         foreach (var entry in archive.Entries.Where(e => !e.FullName.EndsWith('/')))
         {
-            string name = SafeRelative(entry.FullName), target = Path.Combine(destination, name.Replace('/', Path.DirectorySeparatorChar));
+            string name = safe(entry.FullName), target = Path.Combine(destination, name.Replace('/', Path.DirectorySeparatorChar));
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             using (var input = entry.Open())
             using (var output = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None))

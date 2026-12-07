@@ -17,7 +17,7 @@ internal static class Program
     private static void Main(string[] args)
     {
         LauncherWindowIcon.SetApplicationIdentity();
-        if (!SessionProgress.RoleplayAccess && LauncherUpdates.Redirect(args)) return;
+        if (LauncherUpdates.Redirect(args)) return;
         if (!args.Any(a => a.StartsWith("--preview", StringComparison.Ordinal)) && Environment.ProcessPath is string executable)
             try { DiscordLaunch.Register(executable); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
@@ -42,6 +42,7 @@ internal static class Program
             using Form form = args[0] switch
             {
                 "--preview-access" => new BetaAccessWindow(),
+                "--preview-roleplay-settings" => new RoleplaySettingsWindow(RoleplayApp.Settings(), L.Language, () => Task.FromResult("")),
                 "--preview-settings" => new SettingsWindow(new LauncherSettings(Language: L.Language)),
                 "--preview-diagnostics" => new DiagnosticsWindow("FORCE BOND / DIAGNOSTICS\r\nNo game process is running.\r\n", () => { }),
                 "--preview-update" => new UpdateWindow(new ReleaseManifest(1, "0.3.25", "Launcher and mod update\r\n\r\nImprovements and fixes\r\nComplete package verification\r\nPrevious build retained", "https://example.invalid/package.zip", 1, "", []), new SignedRelease("", "")),
@@ -56,7 +57,7 @@ internal static class Program
     }
 }
 
-internal sealed class LauncherForm : Form
+internal sealed partial class LauncherForm : Form
 {
     private static readonly Color BackgroundColor = Color.FromArgb(7, 13, 15);
     private static readonly Color PanelColor = Color.FromArgb(12, 25, 27);
@@ -123,27 +124,29 @@ internal sealed class LauncherForm : Form
             _patchLog.Location = new Point(1028, 112); _patchLog.Size = new Size(316, 608);
             Controls.Add(_patchLog);
         }
+        ApplyProductUi();
         L.Apply(this);
 
         _refreshTimer.Tick += async (_, _) => { RefreshEnvironment(); if (_startupComplete) await VerifyUpdatedResourcesAsync(); };
         Shown += async (_, _) =>
         {
             RefreshEnvironment();
-            if (!SessionProgress.RoleplayAccess) LauncherUpdates.Acknowledge(Environment.GetCommandLineArgs());
+            LauncherUpdates.Acknowledge(Environment.GetCommandLineArgs());
             if (!Environment.GetCommandLineArgs().Any(a => a.StartsWith("--preview", StringComparison.Ordinal)))
             {
                 _working = true; _playButton.Enabled = false;
-                if (!discordLaunch && !SessionProgress.RoleplayAccess) {
+                if (!discordLaunch) {
                     if (LauncherUpdates.Source.Enabled) SetStatus("Checking for updates...", Teal);
                     await LauncherUpdates.CheckAsync(this, _shutdown.Token);
                 }
 
-                _accessButton.Visible = !BetaAccess.PublicMode;
+                _accessButton.Visible = AccessButtonVisible;
                 if (IsDisposed) return;
                 _working = false;
                 RefreshEnvironment();
                 SetStatus(_sessionView.Description, _sessionView.Warning ? Gold : Teal);
                 _startupComplete = true;
+                if (_sessionProgress.RoleplaySelected) StartRoleplayLoad();
                 await VerifyUpdatedResourcesAsync();
                 if (IsDisposed) return;
                 Location = LauncherWindowPlacement.Place(Size, Location, Screen.AllScreens.Select(screen => screen.WorkingArea).ToArray(), Cursor.Position);
@@ -231,14 +234,16 @@ internal sealed class LauncherForm : Form
             if(!_accessButton.Enabled)return;
             _accessButton.Enabled=false;
             try {
-            using var dialog = new BetaAccessWindow(); dialog.ShowDialog(this);
+            bool roleplay=_sessionProgress.RoleplaySelected;
+            using var dialog = new BetaAccessWindow(roleplay); dialog.ShowDialog(this);
 
-            if(dialog.CheckForUpdates && !SessionProgress.RoleplayAccess)await LauncherUpdates.CheckAsync(this, _shutdown.Token);
-            if(!IsDisposed)_accessButton.Visible = !BetaAccess.PublicMode;
+            if(roleplay)await CheckRoleplayAccessAsync();
+            else if(dialog.CheckForUpdates)await LauncherUpdates.CheckAsync(this, _shutdown.Token);
+            if(!IsDisposed)_accessButton.Visible = AccessButtonVisible;
             } finally {if(!IsDisposed)_accessButton.Enabled=true;}
         };
         header.Controls.Add(_accessButton);
-        if (_showPatchSidebar) header.Controls.Add(new Label
+        if (_showPatchSidebar) header.Controls.Add(_modeLabel = new Label
         {
             Text = "STEAM CO-OP", Font = new Font("Segoe UI", 8.5f, FontStyle.Bold), ForeColor = Teal,
             AutoSize = true, Location = new Point(ClientSize.Width - 370, 33), BackColor = Color.Transparent
@@ -247,7 +252,7 @@ internal sealed class LauncherForm : Form
             var patches = new StyledButton { Text = "PATCH LOG", Location = new Point(664, 22), Size = new Size(136, 34), Animate = false,
                 ForeColor = Teal, FillColor = PanelColor, BorderColor = TealDim, Cursor = Cursors.Hand, Font = new Font("Segoe UI", 8, FontStyle.Bold) };
             patches.Click += (_, _) => {
-                using var dialog = new UtilityPatchLog(); dialog.ShowDialog(this);
+                using var dialog = new UtilityPatchLog(_sessionProgress.RoleplaySelected); dialog.ShowDialog(this);
             };
             header.Controls.Add(patches);
         }
@@ -287,7 +292,7 @@ internal sealed class LauncherForm : Form
             Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom,
             BackColor = Color.Transparent
         };
-        content.Controls.Add(new Label
+        content.Controls.Add(_hero = new Label
         {
             Text = "EXPLORE THE GALAXY.\nTOGETHER.", AutoSize = false, Size = new Size(430, 110),
             Font = new Font("Segoe UI Semibold", 25f, FontStyle.Bold), ForeColor = MainText,
@@ -322,6 +327,7 @@ internal sealed class LauncherForm : Form
         };
         choose.FlatAppearance.BorderColor = TealDim;
         choose.FlatAppearance.MouseOverBackColor = RaisedColor;
+        _chooseButton = choose;
         choose.Click += (_, _) => ChooseGameFolder();
         launchCard.Controls.Add(choose);
         content.Controls.Add(launchCard);
@@ -333,14 +339,15 @@ internal sealed class LauncherForm : Form
         void UpdateConnectionGuide()
         {
             bool roleplay = _sessionProgress.GuideMode == "roleplay";
-            primary.Title.Text = roleplay ? "OFFICIAL SERVER" : "HOST A SESSION";
+            primary.Title.Text = roleplay ? "THE OFFICIAL SERVER" : "HOST A SESSION";
             primary.Body.Text = roleplay
-                ? "From the main menu, choose Force Bond Hard RolePlay to join the official server."
+                ? "Press Play, then pick or make a character, and you are in the world."
                 : "Load your save in Force Bond, then press F8 to invite friends through Steam.";
-            secondary.Title.Text = roleplay ? "BROWSE SERVERS" : "JOIN A FRIEND";
+            secondary.Title.Text = roleplay ? "BEFORE YOU PLAY" : "JOIN A FRIEND";
             secondary.Body.Text = roleplay
-                ? "Open Server Browser from the main menu, choose a server, and connect."
+                ? "You need Knights of the Old Republic and Knights of the Old Republic II installed on Steam. The world is built from both."
                 : "Stay at the Force Bond main menu and accept your friend's Steam invite.";
+            ApplyProductUi();
             RefreshRoleplayLaunchState();
         }
         _sessionProgress.GuideChanged += UpdateConnectionGuide;
@@ -365,7 +372,7 @@ internal sealed class LauncherForm : Form
             Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
             BackColor = Color.Transparent
         };
-        footer.Controls.Add(new Label
+        footer.Controls.Add(_tagline = new Label
         {
             Text = "ONE PARTY. ONE GALACTIC JOURNEY.",
             AutoSize = false, ForeColor = MutedText, Font = new Font("Segoe UI", 8f, FontStyle.Bold),
@@ -377,7 +384,7 @@ internal sealed class LauncherForm : Form
             AutoSize = false, ForeColor = Color.FromArgb(99, 119, 114), Font = new Font("Segoe UI", 8f),
             Location = new Point(0, 40), Size = new Size(258, 16), AutoEllipsis = true, BackColor = Color.Transparent
         });
-        AddFooterAction(footer, "MOD MANAGER", 268, 126, ShowMods);
+        _modsButton = AddFooterAction(footer, "MOD MANAGER", 268, 126, ShowMods);
         AddFooterAction(footer, "SETTINGS", 400, 104, ShowSettings);
         AddFooterAction(footer, "DIAGNOSTICS", 510, 104, ShowDiagnostics);
         AddFooterAction(footer, "LOG", 620, 66, OpenGameLog);
@@ -390,11 +397,12 @@ internal sealed class LauncherForm : Form
         return footer;
     }
 
-    private static void AddFooterAction(Control parent, string title, int x, int width, Action action)
+    private static StyledButton AddFooterAction(Control parent, string title, int x, int width, Action action)
     {
         var button = new StyledButton { Text = title, Location = new Point(x, 12), Size = new Size(width, 34), Animate = false,
             FillColor = PanelColor, ForeColor = Teal, BorderColor = TealDim, Cursor = Cursors.Hand, Font = new Font("Segoe UI", 8, FontStyle.Bold) };
         button.Click += (_, _) => action(); parent.Controls.Add(button);
+        return button;
     }
 
     private void ShowMods()
@@ -417,6 +425,7 @@ internal sealed class LauncherForm : Form
 
     private void ShowSettings()
     {
+        if (_sessionProgress.RoleplaySelected) { ShowRoleplaySettings(); return; }
         using var window = new SettingsWindow(LauncherSettings.Load(), VerifyFilesAsync);
         if (window.ShowDialog(this) == DialogResult.OK)
         {
@@ -487,6 +496,7 @@ internal sealed class LauncherForm : Form
     {
         try
         {
+            if (_sessionProgress.RoleplaySelected) { OpenRoleplayLog(); return; }
             if (_lastLogPath is null || !File.Exists(_lastLogPath)) { SetStatus("No game log yet. Launch Force Bond first.", Gold); return; }
             Process.Start(new ProcessStartInfo(_lastLogPath) { UseShellExecute = true });
         }
@@ -509,6 +519,7 @@ internal sealed class LauncherForm : Form
         report.AppendLine($"{L.T("Detail:")} {L.T(_sessionView.Description)}");
         report.AppendLine($"{L.T("Settings:")} {LauncherSettings.FilePath}");
         report.AppendLine($"{L.T("Log:")} {_lastLogPath ?? L.T("No runtime log in this launcher session")}");
+        report.AppendLine(); report.AppendLine(RoleplayDiagnostics());
         report.AppendLine(); report.AppendLine(L.T("LIVE RUNTIME STATUS"));
         if (_session is null) report.AppendLine(L.T("No fresh status for the current game process."));
         else foreach (var field in _session.Fields) report.AppendLine($"{field.Key}={field.Value}");
@@ -594,8 +605,7 @@ internal sealed class LauncherForm : Form
 
     private void RefreshRoleplayLaunchState()
     {
-        if (_sessionProgress.RoleplayPreview && !SessionProgress.RoleplayAccess) _playButton.Enabled = false;
-        else if (IsHandleCreated) RefreshEnvironment();
+        if (IsHandleCreated) RefreshEnvironment();
     }
 
     private static (Label Title, Label Body) AddConnectionPanel(Control parent, int y)
@@ -633,6 +643,7 @@ internal sealed class LauncherForm : Form
         try
         {
             ResolveInstallation();
+            if (_sessionProgress.RoleplaySelected) { RefreshRoleplay(); return; }
             Process[] steamProcesses = Process.GetProcessesByName("steam");
             bool steamRunning = steamProcesses.Length > 0;
             foreach (var steam in steamProcesses) steam.Dispose();
@@ -658,7 +669,7 @@ internal sealed class LauncherForm : Form
             _playButton.Text = active
                 ? "GAME RUNNING"
                 : runningProcess is null ? "LAUNCH FORCE BOND" : "CONNECT FORCE BOND";
-            _playButton.Enabled = !_working && !_verificationRequired && !active && (!_sessionProgress.RoleplayPreview || SessionProgress.RoleplayAccess);
+            _playButton.Enabled = !_working && !_verificationRequired && !active;
             _runtimeStatus.Text = _sessionView.RuntimeText;
             _runtimeStatus.ForeColor = _sessionView.Warning ? Gold : Teal;
             if (OdysseyEngine.Enabled && !OdysseyEngine.Available) {
@@ -677,7 +688,8 @@ internal sealed class LauncherForm : Form
 
     private async Task LaunchCoopAsync(bool discordLaunch = false)
     {
-        if (_working || (!discordLaunch && _sessionProgress.RoleplayPreview && !SessionProgress.RoleplayAccess)) return;
+        if (!discordLaunch && _sessionProgress.RoleplaySelected) { await RoleplayPrimaryAsync(); return; }
+        if (_working) return;
         _working = true;
         _playButton.Enabled = false;
         Process? game = null;
@@ -694,11 +706,6 @@ internal sealed class LauncherForm : Form
             if (!ownsLaunch) throw new InvalidOperationException("Force Bond is already starting. Please wait for the game window.");
 
             var selected = LauncherSettings.Load();
-            if (!discordLaunch && _sessionProgress.RoleplayPreview)
-            {
-
-                selected = selected with { Mode = "roleplay" };
-            }
             if (discordLaunch && !selected.DiscordEnabled)
                 throw new InvalidOperationException("Enable Discord integration in Settings, then accept the invitation again.");
             var steamProcesses = Process.GetProcessesByName("steam");
@@ -729,7 +736,7 @@ internal sealed class LauncherForm : Form
             if (!IsDisposed && IsHandleCreated)
             {
                 _working = false;
-                _playButton.Enabled = !_sessionProgress.RoleplayPreview || SessionProgress.RoleplayAccess;
+                _playButton.Enabled = true;
                 RefreshEnvironment();
             }
         }
@@ -968,6 +975,7 @@ internal sealed class LauncherForm : Form
 
     private void ChooseGameFolder()
     {
+        if (_sessionProgress.RoleplaySelected) { ChooseRoleplayFolders(); return; }
         using var dialog = new FolderBrowserDialog
         {
             Description = L.T("Select the Knights of the Old Republic II installation folder (the folder containing swkotor2.exe)."),

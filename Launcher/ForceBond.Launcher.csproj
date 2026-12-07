@@ -15,6 +15,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\Updates\UpdateFiles.cs" Link="UpdateFiles.cs" />
+    <Compile Include="..\Updates\RoleplayRelease.cs" Link="RoleplayRelease.cs" />
+    <EmbeddedResource Include="..\Updates\roleplay-source.json" LogicalName="ForceBond.RoleplaySource" />
     <EmbeddedResource Include="..\Access\access-service.json" LogicalName="ForceBond.AccessService" />
     <EmbeddedResource Include="..\Access\access-policy.json" LogicalName="ForceBond.AccessPolicy" />
     <EmbeddedResource Include="..\Updates\update-source.json" LogicalName="ForceBond.UpdateSource" />

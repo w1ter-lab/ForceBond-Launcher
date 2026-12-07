@@ -60,6 +60,23 @@ internal static class OdysseyEngine
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern bool QueryFullProcessImageName(IntPtr process, uint flags, StringBuilder path, ref int size);
     [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr handle);
+    // The Roleplay engine is also called OdysseyMP.exe, so it is found by the folder it runs from, never by name.
+    internal static Process? FindRunningUnder(string root)
+    {
+        string prefix = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        foreach (var p in Process.GetProcessesByName("OdysseyMP"))
+        {
+            IntPtr handle = OpenProcess(0x1000, false, p.Id);
+            try {
+                int length = 32768; var path = new StringBuilder(length);
+                if (handle != IntPtr.Zero && QueryFullProcessImageName(handle, 0, path, ref length) &&
+                    Path.GetFullPath(path.ToString()).StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return p;
+            } finally { if (handle != IntPtr.Zero) CloseHandle(handle); }
+            p.Dispose();
+        }
+        return null;
+    }
+
     internal static Process? FindRunning()
     {
         foreach (var p in Process.GetProcessesByName("OdysseyMP"))

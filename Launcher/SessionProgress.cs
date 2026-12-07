@@ -11,13 +11,12 @@ internal sealed class SessionProgress : Control
     private readonly StyledButton _story = new() { Text = "Story", Location = new Point(18, 103), Size = new Size(74, 30) };
     private readonly StyledButton _storyPlus = new() { Text = "Story+", Location = new Point(100, 103), Size = new Size(74, 30) };
     private readonly StyledButton _futureMode = new() { Text = "Roleplay", Location = new Point(182, 103), Size = new Size(84, 30) };
-#if FORCEBOND_ROLEPLAY_DEV
-    public static bool RoleplayAccess => true;
-#else
-    public static bool RoleplayAccess => false;
-#endif
-    public bool RoleplayPreview { get; private set; }
-    public string GuideMode => RoleplayPreview ? "roleplay" : _selectedMode;
+    // The Roleplay tab is a product of its own. Selecting it is remembered in Roleplay's settings, never in the Co-op settings.
+    public bool RoleplaySelected { get; private set; }
+    public bool RoleplayRunning { get; private set; }
+    private bool _tabsLocked;
+    private string _roleplayTitle = "ENTER THE GALAXY", _roleplayDetail = "";
+    public string GuideMode => RoleplaySelected ? "roleplay" : _selectedMode;
     public event Action? GuideChanged;
     private string _selectedMode = "story";
 
@@ -26,9 +25,10 @@ internal sealed class SessionProgress : Control
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
         BackColor = Color.FromArgb(9, 22, 24); AccessibleName = "Live co-op session";
         _selectedMode = LauncherSettings.Load().Mode;
+        RoleplaySelected = RoleplayApp.Settings().Selected;
         _story.Click += (_, _) => SaveMode("story");
         _storyPlus.Click += (_, _) => SaveMode("story+");
-        _futureMode.Click += (_, _) => { RoleplayPreview = true; UpdateModeButtons(); Invalidate(); GuideChanged?.Invoke(); };
+        _futureMode.Click += (_, _) => SelectRoleplay(true);
         Controls.Add(_story); Controls.Add(_storyPlus); Controls.Add(_futureMode);
         UpdateModeButtons();
         _animation.Tick += (_, _) => { _fade = Math.Min(1, _fade + .1f); Invalidate(); if (_fade >= 1) _animation.Stop(); };
@@ -39,6 +39,7 @@ internal sealed class SessionProgress : Control
         var previousGuide = GuideMode;
         _view = view; _state = state;
         _selectedMode = state?.Text("RuntimeEngine") == "OdysseyMP" ? LauncherSettings.NormalizeMode(state.Text("Mode")) : LauncherSettings.Load().Mode;
+        if (RoleplaySelected) { Invalidate(); return; }
         _story.Enabled = _storyPlus.Enabled = !view.Steps[0];
         UpdateModeButtons();
         if (previousGuide != GuideMode) GuideChanged?.Invoke();
@@ -48,8 +49,23 @@ internal sealed class SessionProgress : Control
     {
         try {
             (LauncherSettings.Load() with { Mode = mode }).Save();
-            _selectedMode = mode; RoleplayPreview = false; UpdateModeButtons(); Invalidate(); GuideChanged?.Invoke();
+            _selectedMode = mode; RoleplaySelected = false; RoleplayApp.SaveSelected(false); UpdateModeButtons(); Invalidate(); GuideChanged?.Invoke();
         } catch (Exception ex) { MessageBox.Show(this, ex.Message, L.T("Could not save settings")); }
+    }
+    public void SelectRoleplay(bool selected)
+    {
+        if (RoleplaySelected == selected) return;
+        try { RoleplayApp.SaveSelected(selected); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { MessageBox.Show(this, ex.Message, L.T("Could not save settings")); return; }
+        RoleplaySelected = selected; UpdateModeButtons(); Invalidate(); GuideChanged?.Invoke();
+    }
+    // Roleplay's own heading and detail line, and whether its game is running.
+    public void SetRoleplayState(string title, string detail, bool running, bool lockTabs = false)
+    {
+        if (_roleplayTitle == title && _roleplayDetail == detail && RoleplayRunning == running && _tabsLocked == lockTabs) return;
+        _roleplayTitle = title; _roleplayDetail = detail; RoleplayRunning = running; _tabsLocked = lockTabs;
+        // Story and Story+ cannot be chosen while Roleplay runs or installs, so nothing from Roleplay can leak into the co-op tab.
+        _story.Enabled = _storyPlus.Enabled = !running && !lockTabs; Invalidate();
     }
     private void UpdateModeButtons()
     {
@@ -80,13 +96,13 @@ internal sealed class SessionProgress : Control
         using var border = new Pen(Color.FromArgb(28, 72, 67)); g.DrawRectangle(border, 0, 0, Width - 1, Height - 1);
         using var accent = new Pen(gold, 2); g.DrawLine(accent, 0, 1, 72, 1);
         string title = !_view.Steps[0] ? "READY FOR YOUR NEXT JOURNEY" : !_view.Steps[1] ? "CONNECTING FORCE BOND" : !_view.Steps[2] ? "PREPARING YOUR WORLD" : !_view.Steps[3] ? "WAITING FOR PLAYERS" : !_view.Steps[4] ? "PLAYERS ARE CONNECTING" : "THE FORCE BOND IS ACTIVE";
-        if (_state?.Text("RuntimeEngine") == "OdysseyMP") title = _state.Flag("Prologue") ? "PROLOGUE / CO-OP WAITING" : !_state.Flag("WorldLoaded") ? "READY FOR YOUR NEXT JOURNEY" : !_state.Flag("SessionReady") ? "CREATING STEAM SESSION" : !_state.Flag("PlayersInWorld") ? "WAITING FOR PLAYERS" : "THE FORCE BOND IS ACTIVE";
+        if (RoleplaySelected) title = _roleplayTitle;
+        else if (_state?.Text("RuntimeEngine") == "OdysseyMP") title = _state.Flag("Prologue") ? "PROLOGUE / CO-OP WAITING" : !_state.Flag("WorldLoaded") ? "READY FOR YOUR NEXT JOURNEY" : !_state.Flag("SessionReady") ? "CREATING STEAM SESSION" : !_state.Flag("PlayersInWorld") ? "WAITING FOR PLAYERS" : "THE FORCE BOND IS ACTIVE";
         using var heading = new Font("Segoe UI Semibold", 13, FontStyle.Bold);
         TextRenderer.DrawText(g, L.T(title), heading, new Rectangle(18, 18, Width - 36, 30), _view.Warning ? gold : Color.FromArgb((int)(150 + 78 * _fade), 229, 215), TextFormatFlags.EndEllipsis);
-        TextRenderer.DrawText(g, L.T(LocationName(_state?.Text("Module") ?? "")), Font, new Rectangle(18, 53, Width - 36, 24), muted, TextFormatFlags.EndEllipsis);
+        TextRenderer.DrawText(g, L.T(RoleplaySelected ? _roleplayDetail : LocationName(_state?.Text("Module") ?? "")), Font, new Rectangle(18, 53, Width - 36, 24), muted, TextFormatFlags.EndEllipsis);
         g.DrawLine(border, 18, 89, Width - 18, 89);
-        if (RoleplayPreview) return;
-        if (GuideMode != "roleplay")
+        if (!RoleplaySelected)
         {
             TextRenderer.DrawText(g, L.T(_selectedMode == "story+" ? "Up to 8 players per session" : "Up to 3 players per session"), Font, new Rectangle(276, 108, Width - 294, 22), gold, TextFormatFlags.EndEllipsis);
             TextRenderer.DrawText(g, L.T(_selectedMode == "story+" ? "Own characters · Personal inventory" : "Host's companions · Shared inventory"), Font, new Rectangle(18, 140, Width - 36, 24), white, TextFormatFlags.EndEllipsis);

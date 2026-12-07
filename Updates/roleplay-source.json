@@ -1,0 +1,6 @@
+{
+  "Product": "roleplay",
+  "ManifestUrl": "https://github.com/Lord636/ForceBond-Roleplay-Releases/releases/latest/download/roleplay-manifest.json",
+  "PublicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAxpQe+3gqskcfFGkKS5b0\nYusNpB9KqQFFBuJEUbCdxkzPhlkR8C6KNTuDkT9RBtl16WdlsVVycQ5itxGaXLGV\nZVsFlHPDUeY15+3+rgfuLeIzBeMVSkImUzliBOCfM5DjGe53hH2AR/8xoqf72boA\n5anNq0/lnnq9EKqVBmfIswCP8HTwQf1C+oZo3RfmgMVRbMXHgKQ3kC3ufbLldAmK\nbzYYkdqigxnB4e1dtDc57j7Mqp3/9UxqEXSUDRU2ClTLXTQ6G7dG/bN7t9Lu72Bg\nRGYiKkC+VHaiGygQe/5IvpEskSbm3erRKqb8XlEyAnvleXs8OAMjq2EM71PG7TAC\nkVl4zL4pgJsrvuhYyvJotgC6E0yzmK3gg6baPefnHpqEkfOHa3ixGok9M6HqK+Nz\nJW9zrAJgC45hP0UFZxNItufigYPh8+T98gN+Pmd9ynAeeJ9kh3WlSgBPlMMa/Yj9\n1/c+pd70ZPtmh1X2lPujShoiDDjCM38hFAK/XGX8LRhpAgMBAAE=\n-----END PUBLIC KEY-----\n",
+  "Server": "137.23.12.47:28100"
+}

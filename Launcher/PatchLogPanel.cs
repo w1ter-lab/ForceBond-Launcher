@@ -23,6 +23,9 @@ internal sealed class PatchLogPanel : UserControl
     private readonly ScrollRail _rail;
     private readonly HashSet<string> _expanded = [];
     private bool _historyVisible, _reflowing, _moving;
+    // Roleplay has its own patch history, built from the releases it has installed.
+    [System.ComponentModel.Browsable(false), System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public bool Roleplay { get; set; }
     private int _offset;
     private static readonly Color Teal = Color.FromArgb(48, 210, 181), Gold = Color.FromArgb(202, 166, 96), Muted = Color.FromArgb(143, 166, 160);
     private int ViewHeight => Math.Max(1, _viewport.ClientSize.Height);
@@ -84,7 +87,8 @@ internal sealed class PatchLogPanel : UserControl
             foreach (Control child in _flow.Controls.Cast<Control>().ToArray()) child.Dispose();
             AddText(L.T("PATCH LOG"), _heading, Gold, 0, 12);
             using Stream? stream = typeof(PatchLogPanel).Assembly.GetManifestResourceStream("ForceBond.Launcher.PatchNotes.json");
-            var releases = stream is null ? [] : JsonSerializer.Deserialize<PatchRelease[]>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
+            var releases = Roleplay ? RoleplayApp.PatchReleases() : stream is null ? [] : JsonSerializer.Deserialize<PatchRelease[]>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
+            if (Roleplay && releases.Length == 0) AddText(L.T("No Roleplay releases installed yet."), _body, Muted, 0, 8);
             bool current = true;
             foreach (var release in releases) {
                 if (!current && !_historyVisible) break;
@@ -100,7 +104,7 @@ internal sealed class PatchLogPanel : UserControl
                 });
                 if (!expanded) { current = false; continue; }
                 foreach (var group in release.Entries.GroupBy(note => note.Kind)) {
-                    string category = group.Key switch { "testing" => "TESTING", "fixed" => "FIXED", "improved" or "changed" => "IMPROVED", _ => "ADDED" };
+                    string category = group.Key switch { "notes" => "NOTES", "testing" => "TESTING", "fixed" => "FIXED", "improved" or "changed" => "IMPROVED", _ => "ADDED" };
                     AddText(L.T(category), _caption, group.Key == "fixed" ? Gold : Teal, 5, 3);
                     foreach (var note in group) AddText("• " + note.Localized, _body, Color.FromArgb(185, 204, 196), 0, 7);
                 }
@@ -181,9 +185,11 @@ internal sealed class PatchLogPanel : UserControl
 
 internal sealed class UtilityPatchLog : UtilityWindow
 {
-    public UtilityPatchLog() : base(L.T("PATCH LOG"), new Size(392, 680))
+    public UtilityPatchLog(bool roleplay = false) : base(L.T("PATCH LOG"), new Size(392, 680))
     {
-        Controls.Add(new PatchLogPanel { Location = new Point(24, 78), Size = new Size(344, 578) });
+        var panel = new PatchLogPanel { Location = new Point(24, 78), Size = new Size(344, 578), Roleplay = roleplay };
+        panel.Reload();
+        Controls.Add(panel);
         L.Apply(this);
     }
 }

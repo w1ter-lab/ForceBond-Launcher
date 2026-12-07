@@ -16,8 +16,8 @@ internal static class L
     public static string T(string text)
     {
         if (Language == "en" || string.IsNullOrEmpty(text)) return text;
-        if (Strings.TryGetValue(text, out var pair)) return Language == "uk" ? pair.Uk : pair.Ru;
-        foreach (var entry in Strings)
+        if (Strings.TryGetValue(text, out var pair) || RoleplayStrings.Map.TryGetValue(text, out pair)) return Language == "uk" ? pair.Uk : pair.Ru;
+        foreach (var entry in Strings.Concat(RoleplayStrings.Map))
         {
             int marker = entry.Key.IndexOf("{0}", StringComparison.Ordinal);
             if (marker < 0) continue;

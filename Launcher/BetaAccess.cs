@@ -148,26 +148,47 @@ internal sealed class BetaAccessWindow : UtilityWindow
     private readonly StyledButton _signIn,_signOut,_check;
     private bool _updatesAllowed;
     private bool _running;
+    private readonly bool _roleplay;
+    private string NoticeText => _roleplay ? "Roleplay is for the Syndicate Team. Sign in with Discord so the launcher can check your role. This is the same sign-in as Story and Story+." : BetaAccess.Notice;
+    private Func<Task> RefreshOperation => _roleplay ? RefreshRoleplayAccess : RefreshAccess;
     internal bool CheckForUpdates { get; private set; }
-    internal BetaAccessWindow():base("Closed beta access",new Size(620,460))
+    internal BetaAccessWindow(bool roleplay=false):base(roleplay?"Roleplay access":"Closed beta access",new Size(620,460))
     {
-        _notice=new Label { Text=BetaAccess.Notice,Location=new(24,78),Size=new(572,130),ForeColor=Ink,Font=new("Segoe UI",10) }; Controls.Add(_notice);
+        _roleplay=roleplay;
+        _notice=new Label { Text=NoticeText,Location=new(24,78),Size=new(572,130),ForeColor=Ink,Font=new("Segoe UI",10) }; Controls.Add(_notice);
         _status=new Label { Text="Checking access...",Location=new(24,222),Size=new(572,64),ForeColor=Gold };Controls.Add(_status);
         _signIn=MakeButton("SIGN IN WITH DISCORD",new(24,302),new(572,40));
         _signOut=MakeButton("SIGN OUT",new(24,364),new(170,38));
-        _check=MakeButton("CHECK FOR UPDATES",new(210,364),new(386,38));
+        _check=MakeButton(roleplay?"RETRY ACCESS CHECK":"CHECK FOR UPDATES",new(210,364),new(386,38));
         Controls.AddRange([_signIn,_signOut,_check]);
         _signIn.Enabled=_signOut.Enabled=_check.Enabled=false;
         _check.Click+=async(_,_)=>{
-            if(!_updatesAllowed) {await Run(RefreshAccess,true);return;}
+            if(!_updatesAllowed) {await Run(RefreshOperation,true);return;}
             CheckForUpdates=true;DialogResult=DialogResult.OK;Close();
         };
-        _signIn.Click+=async(_,_)=>await Run(async()=>{_status.Text=L.T("Complete sign-in in your browser, then return here.");await BetaAccess.SignIn(_stop.Token);await RefreshAccess();},true);
-        _signOut.Click+=async(_,_)=>await Run(async()=>{await BetaAccess.SignOut(_stop.Token);await RefreshAccess();});
-        Shown+=async(_,_)=>await Run(RefreshAccess);
+        _signIn.Click+=async(_,_)=>await Run(async()=>{_status.Text=L.T("Complete sign-in in your browser, then return here.");await BetaAccess.SignIn(_stop.Token);await RefreshOperation();},true);
+        _signOut.Click+=async(_,_)=>await Run(async()=>{await BetaAccess.SignOut(_stop.Token);await RefreshOperation();});
+        Shown+=async(_,_)=>await Run(RefreshOperation);
         FormClosing+=(_,_)=>_stop.Cancel();
         Disposed+=(_,_)=>_stop.Dispose();
         L.Apply(this);
+    }
+    // Roleplay always asks the service, in public release mode too: only roleplayAllowed opens it.
+    private async Task RefreshRoleplayAccess()
+    {
+        _updatesAllowed=false;
+        if(!BetaAccess.Configured) {_status.Text=L.T("The access service is not connected yet.");return;}
+        if(BetaAccess.Session() is null) {_status.Text=L.T("Sign in with Discord to check Roleplay access.");return;}
+        using var deadline=CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);deadline.CancelAfter(TimeSpan.FromSeconds(90));
+        var decision=await BetaAccess.Account(deadline.Token);
+        var state=RoleplayGate.Evaluate(BetaAccess.Session() is not null,decision.Allowed,decision.Reason,decision.RoleplayAllowed);
+        LauncherUpdates.Log("ROLEPLAY_ACCESS_RESULT state="+state+" allowed="+decision.Allowed+" roleplay="+decision.RoleplayAllowed+" reason="+decision.Reason);
+        _updatesAllowed=state==RoleplayAccessState.Open;
+        _status.Text=L.T(state switch {
+            RoleplayAccessState.Open=>"Roleplay access granted.",
+            RoleplayAccessState.SignedOut=>"Sign in with Discord to check Roleplay access.",
+            RoleplayAccessState.Unverified=>"Could not verify Roleplay access. Check your connection and try again.",
+            _=>"Roleplay needs the Syndicate Team role on the Force Bond Discord server."});
     }
     private async Task RefreshAccess()
     {
@@ -224,11 +245,11 @@ internal sealed class BetaAccessWindow : UtilityWindow
         {
             _running=false;
             if(!IsDisposed) {
-                _signIn.Visible=_signOut.Visible=!BetaAccess.PublicMode;
+                _signIn.Visible=_signOut.Visible=_roleplay || !BetaAccess.PublicMode;
                 bool signedIn=BetaAccess.Session() is not null;
                 _signIn.Enabled=BetaAccess.Configured && !signedIn;
                 _signOut.Enabled=signedIn;
-                _check.Text=L.T(_updatesAllowed ? "CHECK FOR UPDATES" : "RETRY ACCESS CHECK");
+                _check.Text=L.T(_updatesAllowed ? (_roleplay ? "CONTINUE" : "CHECK FOR UPDATES") : "RETRY ACCESS CHECK");
                 _check.Enabled=BetaAccess.Configured && !_stop.IsCancellationRequested;
             }
         }

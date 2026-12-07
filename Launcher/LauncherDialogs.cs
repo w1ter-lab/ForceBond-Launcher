@@ -15,6 +15,7 @@ internal class UtilityWindow : Form
         close.AccessibleName = "Close " + title; close.DialogResult = DialogResult.Cancel;
         close.Click += (_, _) => Close(); Controls.Add(close); CancelButton = close;
     }
+    protected override bool ShowWithoutActivation => Environment.GetCommandLineArgs().Any(a => a.StartsWith("--preview", StringComparison.Ordinal));
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);

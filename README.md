@@ -18,6 +18,8 @@
 
 ## Get started
 
+The launcher has three tabs. **Story** and **Story+** are the co-op modes. **Roleplay** is a separate persistent mode with its own install, settings, patch log and update feed. Roleplay needs both **KOTOR I and KOTOR II on Steam** and installs into `%LOCALAPPDATA%\ForceBond-Roleplay`, apart from the co-op files. Players sign in with Discord, as for Story and Story+, and need the **Syndicate Team** role on the Force Bond Discord to download or play Roleplay.
+
 1. Install **KOTOR II on Steam** on Windows.
 2. Download and extract the launcher ZIP into a folder you can write to.
 3. Keep `ForceBond.exe` and `ForceBond.Updater.exe` together and start `ForceBond.exe`.

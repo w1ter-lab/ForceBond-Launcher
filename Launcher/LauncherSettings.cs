@@ -5,7 +5,8 @@ namespace ForceBond.Launcher;
 
 internal sealed record LauncherSettings(int ChatKey = 84, int VoiceKey = 86, int VoiceVolume = 100, bool DiscordEnabled = true, string Language = "en", int ChatBubbleRange = 30, bool DebugMenuEnabled = false, bool BorderlessFullscreen = false, string Mode = "story", string GameLanguage = "en")
 {
-    public static string DataDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KOTOR2_Coop");
+    // FORCEBOND_DATA_DIR moves the Co-op data folder. Only the screenshot and test scripts set it, so they never read a player's real settings.
+    public static string DataDirectory => Environment.GetEnvironmentVariable("FORCEBOND_DATA_DIR") is { Length: > 0 } folder ? folder : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KOTOR2_Coop");
     public static string FilePath => Path.Combine(DataDirectory, "forcebond_user.ini");
     public static readonly int[] ChatKeys = [84, 89, 85, 117, 121]; // T, Y, U, F6, F10
     public static readonly int[] VoiceKeys = [86, 66, 78, 67, 118]; // V, B, N, C, F7
