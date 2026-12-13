@@ -9,6 +9,15 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        if (args is ["--finish-data-migration", var pid] && int.TryParse(pid, out int parent)) {
+            try {
+                try { using var launcher = Process.GetProcessById(parent); if (!launcher.WaitForExit(60000)) return; }
+                catch (ArgumentException) { }
+                _ = UpdateFiles.DataDirectory;
+            }
+            catch (Exception ex) { System.Diagnostics.Trace.WriteLine(ex); }
+            return;
+        }
         ApplicationConfiguration.Initialize();
         Application.Run(new InstallWindow(args));
     }

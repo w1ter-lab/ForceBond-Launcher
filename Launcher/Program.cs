@@ -18,7 +18,9 @@ internal static class Program
     {
         LauncherWindowIcon.SetApplicationIdentity();
         if (LauncherUpdates.Redirect(args)) return;
-        if (!args.Any(a => a.StartsWith("--preview", StringComparison.Ordinal)) && Environment.ProcessPath is string executable)
+        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FORCEBOND_DATA_DIR")) &&
+            !args.Any(a => a.StartsWith("--preview", StringComparison.Ordinal)) &&
+            Environment.ProcessPath is string executable)
             try { DiscordLaunch.Register(executable); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
             { LauncherUpdates.Log("Discord launch registration failed: " + ex.Message); }
@@ -50,10 +52,26 @@ internal static class Program
             };
             form.StartPosition = FormStartPosition.Manual; form.Location = new Point(-3000, -3000); form.ShowInTaskbar = false;
             form.Show(); Application.DoEvents();
-            using var bitmap = new Bitmap(form.Width, form.Height); form.DrawToBitmap(bitmap, form.ClientRectangle); bitmap.Save(args[1]); form.Close();
+            using var bitmap = new Bitmap(form.Width, form.Height); form.DrawToBitmap(bitmap, new Rectangle(Point.Empty,form.Size)); bitmap.Save(args[1]); form.Close();
             return;
         }
         Application.Run(new LauncherForm(DiscordLaunch.Requested(args)));
+        // A running installed launcher can lock its own directory. Retry from
+        // the standalone updater after this process has released the files.
+        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FORCEBOND_DATA_DIR")) &&
+            Path.GetFileName(LauncherSettings.DataDirectory) == "KOTOR2_Coop" &&
+            !Directory.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Forcebond-coop"))) {
+            try {
+                string helper = Path.Combine(AppContext.BaseDirectory, "ForceBond.Updater.exe");
+                string temp = Directory.CreateTempSubdirectory("ForceBond-Migrate-").FullName;
+                string copy = Path.Combine(temp, "ForceBond.Updater.exe");
+                File.Copy(helper, copy);
+                Process.Start(new ProcessStartInfo(copy) {
+                    UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = temp,
+                    ArgumentList = { "--finish-data-migration", Environment.ProcessId.ToString() }
+                })?.Dispose();
+            } catch (Exception ex) { LauncherUpdates.Log("Deferred migration: " + ex.Message); }
+        }
     }
 }
 
@@ -140,7 +158,6 @@ internal sealed partial class LauncherForm : Form
                     await LauncherUpdates.CheckAsync(this, _shutdown.Token);
                 }
 
-                _accessButton.Visible = AccessButtonVisible;
                 if (IsDisposed) return;
                 _working = false;
                 RefreshEnvironment();
@@ -150,7 +167,14 @@ internal sealed partial class LauncherForm : Form
                 await VerifyUpdatedResourcesAsync();
                 if (IsDisposed) return;
                 Location = LauncherWindowPlacement.Place(Size, Location, Screen.AllScreens.Select(screen => screen.WorkingArea).ToArray(), Cursor.Position);
-                if (discordLaunch) await LaunchCoopAsync(discordLaunch: true);
+                if (discordLaunch) {
+                    var choice = MessageBox.Show(this, "Is this a Roleplay invitation?\n\nYes — open Roleplay and press Play.\nNo — join Co-op.", "Force Bond • Discord", MessageBoxButtons.YesNoCancel);
+                    if (choice == DialogResult.Yes) {
+                        _waitForRoleplayInvite = true;
+                        _sessionProgress.SelectRoleplay(true);
+                        StartRoleplayLoad();
+                    } else if (choice == DialogResult.No) await LaunchCoopAsync(discordLaunch: true);
+                }
             }
             _refreshTimer.Start();
         };
@@ -225,7 +249,7 @@ internal sealed partial class LauncherForm : Form
             Font = new Font("Segoe UI Semibold", 21f, FontStyle.Bold), ForeColor = MainText,
             AutoSize = true, Location = new Point(92, 34), BackColor = Color.Transparent
         });
-        _accessButton.Text = "BETA ACCESS";
+        _accessButton.Text = L.T("UPDATES");
         _accessButton.Location = new Point(516, 22); _accessButton.Size = new Size(136, 34);
         _accessButton.Animate = false; _accessButton.ForeColor = Teal; _accessButton.FillColor = PanelColor;
         _accessButton.BorderColor = TealDim; _accessButton.Cursor = Cursors.Hand;
@@ -234,12 +258,13 @@ internal sealed partial class LauncherForm : Form
             if(!_accessButton.Enabled)return;
             _accessButton.Enabled=false;
             try {
-            bool roleplay=_sessionProgress.RoleplaySelected;
-            using var dialog = new BetaAccessWindow(roleplay); dialog.ShowDialog(this);
-
-            if(roleplay)await CheckRoleplayAccessAsync();
-            else if(dialog.CheckForUpdates)await LauncherUpdates.CheckAsync(this, _shutdown.Token);
-            if(!IsDisposed)_accessButton.Visible = AccessButtonVisible;
+            if (_sessionProgress.RoleplaySelected) {
+                using var dialog = new BetaAccessWindow(true);
+                dialog.ShowDialog(this);
+                await CheckRoleplayAccessAsync();
+            } else if (_startupComplete && !_working) {
+                await LauncherUpdates.CheckAsync(this, _shutdown.Token, manual: true);
+            }
             } finally {if(!IsDisposed)_accessButton.Enabled=true;}
         };
         header.Controls.Add(_accessButton);
@@ -359,7 +384,7 @@ internal sealed partial class LauncherForm : Form
         _status.ForeColor = MutedText;
         _status.Font = new Font("Segoe UI", 9f);
         _status.Location = new Point(2, 480);
-        _status.Size = new Size(940, 22);
+        _status.Size = new Size(806, 22);
         content.Controls.Add(_status);
         return content;
     }
@@ -380,7 +405,7 @@ internal sealed partial class LauncherForm : Form
         });
         footer.Controls.Add(new Label
         {
-            Text = $"Build {BuildVersion.Split('-')[0]}  /  {L.T("Closed Beta")}",
+            Text = $"Build {BuildVersion.Split('-')[0]}  /  {L.T("Open Access")}",
             AutoSize = false, ForeColor = Color.FromArgb(99, 119, 114), Font = new Font("Segoe UI", 8f),
             Location = new Point(0, 40), Size = new Size(258, 16), AutoEllipsis = true, BackColor = Color.Transparent
         });
@@ -444,7 +469,7 @@ internal sealed partial class LauncherForm : Form
         if (_gamePath is null) throw new InvalidOperationException("KOTOR II was not found. Use Change Game Folder to select its installation folder.");
         if (AnyGameProcess()) throw new InvalidOperationException("Close KOTOR II before verifying files.");
         if (OdysseyEngine.Enabled && !OdysseyEngine.Available)
-            throw new InvalidOperationException(L.T("Engine not installed. Open Beta Access, sign in and check for updates to download it."));
+            throw new InvalidOperationException(L.T("Engine not installed. Select Updates to install Force Bond."));
         _working = true; _repairingResources = true; _playButton.Enabled = false;
         string path = _gamePath;
         try
@@ -509,7 +534,7 @@ internal sealed partial class LauncherForm : Form
         report.AppendLine(L.T("FORCE BOND / SESSION DIAGNOSTICS"));
         report.AppendLine($"{L.T("Launcher build:")} {BuildVersion}");
         report.AppendLine("AutoUpdates=" + (BetaAccess.Configured ? "ACCESS_SERVICE" : "ACCESS_SERVICE_NOT_CONNECTED"));
-        report.AppendLine("DownloadAccess=" + (BetaAccess.PublicMode ? "PUBLIC" : "DISCORD_CLOSED_BETA"));
+        report.AppendLine("DownloadAccess=" + "PUBLIC");
         report.AppendLine("GameFilesVerification=" + (_verificationRequired ? "PENDING" : "COMPLETE_OR_NOT_REQUIRED"));
         if (_verificationError is not null) report.AppendLine("VerificationDetail=" + _verificationError);
         report.AppendLine($"{L.T("Captured UTC:")} {DateTime.UtcNow:O}");
@@ -675,7 +700,7 @@ internal sealed partial class LauncherForm : Form
             if (OdysseyEngine.Enabled && !OdysseyEngine.Available) {
                 _runtimeStatus.Text = "ENGINE FILES MISSING"; _runtimeStatus.ForeColor = Gold;
                 _playButton.Enabled = false;
-                SetStatus("Engine not installed. Open Beta Access, sign in and check for updates to download it.", Gold);
+                SetStatus("Engine not installed. Select Updates to install Force Bond.", Gold);
             }
         }
         catch (Exception ex)
@@ -719,7 +744,8 @@ internal sealed partial class LauncherForm : Form
                 game = OdysseyEngine.Start(_gamePath, selected);
                 await WaitForMainWindowAsync(game, _shutdown.Token);
             }
-            SetStatus(discordLaunch ? "Force Bond started. Waiting for the Discord invitation..." : "OdysseyMP started. Load your character, then invite through Steam (F8).", Teal);
+            SetStatus(
+                discordLaunch ? "Force Bond started. Waiting for the Discord invitation..." : "OdysseyMP started. Load your character, then invite through Steam (F8).", Teal);
         }
         catch (OperationCanceledException)
         {

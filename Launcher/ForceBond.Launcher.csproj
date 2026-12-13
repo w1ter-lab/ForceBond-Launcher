@@ -10,8 +10,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <PlatformTarget>x86</PlatformTarget>
-    <Version>0.4.38</Version>
-    <InformationalVersion>0.4.38-closed-beta.20261205</InformationalVersion>
+    <Version>0.5.5</Version>
+    <InformationalVersion>0.5.5.20261213</InformationalVersion>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\Updates\UpdateFiles.cs" Link="UpdateFiles.cs" />
@@ -28,7 +28,7 @@
     <EmbeddedResource Include="Assets\patreon-logo.png" LogicalName="ForceBond.Launcher.patreon-logo.png" />
     <EmbeddedResource Include="Assets\peragus-backdrop.jpg" LogicalName="ForceBond.Launcher.peragus-backdrop.jpg" />
   </ItemGroup>
-<ItemGroup><Compile Include="..\Updates\CacheMaintenance.cs" Link="CacheMaintenance.cs" /></ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Updates\CacheMaintenance.cs" Link="CacheMaintenance.cs" />
+  </ItemGroup>
 </Project>
-
-

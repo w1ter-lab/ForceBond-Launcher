@@ -149,7 +149,7 @@ internal sealed class BetaAccessWindow : UtilityWindow
     private bool _updatesAllowed;
     private bool _running;
     private readonly bool _roleplay;
-    private string NoticeText => _roleplay ? "Roleplay is for the Syndicate Team. Sign in with Discord so the launcher can check your role. This is the same sign-in as Story and Story+." : BetaAccess.Notice;
+    private string NoticeText => _roleplay ? "Roleplay is for the Syndicate Team. Sign in with Discord so the launcher can check your role." : BetaAccess.Notice;
     private Func<Task> RefreshOperation => _roleplay ? RefreshRoleplayAccess : RefreshAccess;
     internal bool CheckForUpdates { get; private set; }
     internal BetaAccessWindow(bool roleplay=false):base(roleplay?"Roleplay access":"Closed beta access",new Size(620,460))

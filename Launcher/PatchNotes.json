@@ -1,5 +1,407 @@
 [
   {
+    "version": "0.5.5",
+    "date": "2026-12-13",
+    "entries": [
+      {
+        "kind": "changed",
+        "en": "Story and Story+ are open to everyone with KOTOR II on Steam. Install and update without a Discord login. Roleplay access is unchanged.",
+        "ru": "Story и Story+ открыты всем владельцам KOTOR II в Steam. Для установки и обновлений вход через Discord больше не нужен. Доступ к Roleplay не изменился.",
+        "uk": "Story і Story+ відкриті всім власникам KOTOR II у Steam. Вхід через Discord для встановлення й оновлень більше не потрібен. Доступ до Roleplay не змінився."
+      },
+      {
+        "kind": "fixed",
+        "en": "Fixed movement across raised cargo door thresholds on Nar Shaddaa.",
+        "ru": "Исправили проход через высокие пороги грузовых дверей на Нар-Шаддаа.",
+        "uk": "Виправили прохід через високі пороги вантажних дверей на Нар-Шаддаа."
+      },
+      {
+        "kind": "fixed",
+        "en": "Fixed combat animation selection for creatures without matching reactions.",
+        "ru": "Исправили выбор боевых анимаций для существ без подходящей реакции.",
+        "uk": "Виправили вибір бойових анімацій для істот без відповідної реакції."
+      }
+    ]
+  },
+  {
+    "version": "0.5.4",
+    "date": "2026-12-13",
+    "entries": [
+      {
+        "kind": "fixed",
+        "en": "Fixed a host crash during the first conversation inside Khoonda on Dantooine.",
+        "ru": "Исправили вылет хоста при первом разговоре в Кунде на Дантуине.",
+        "uk": "Виправили виліт хоста під час першої розмови в Кунді на Дантуїні."
+      },
+      {
+        "kind": "fixed",
+        "en": "Fixed a blocked departure from the Telos Academy after rescuing the crew.",
+        "ru": "Исправили зависание при вылете из академии на Телосе после спасения команды.",
+        "uk": "Виправили зависання під час вильоту з академії на Телосі після порятунку команди."
+      },
+      {
+        "kind": "fixed",
+        "en": "Fixed guest level recovery after loading a co-op save and improved companion movement around obstacles.",
+        "ru": "Исправили восстановление уровня гостя после загрузки и улучшили обход препятствий спутниками.",
+        "uk": "Виправили відновлення рівня гостя після завантаження та покращили обхід перешкод супутниками."
+      },
+      {
+        "kind": "changed",
+        "en": "Hold the key shown under the minimap to see party health. Double-tap to pin the list and press once to hide it.",
+        "ru": "Удерживайте указанную под мини-картой клавишу, чтобы увидеть здоровье группы. Двойное нажатие закрепляет список, одиночное скрывает его.",
+        "uk": "Утримуйте вказану під мінікартою клавішу, щоб побачити здоров’я групи. Подвійне натискання закріплює список, одиночне приховує його."
+      },
+      {
+        "kind": "changed",
+        "en": "Enemy durability now scales with co-op group size. Joining or leaving preserves the fraction of health remaining.",
+        "ru": "Живучесть противников теперь зависит от размера группы. При входе и выходе игроков сохраняется доля оставшегося здоровья.",
+        "uk": "Витривалість ворогів тепер залежить від розміру групи. Коли гравці приєднуються чи виходять, частка здоров’я ворогів зберігається."
+      }
+    ]
+  },
+  {
+    "version": "0.5.3",
+    "date": "2026-12-12",
+    "entries": [
+      {
+        "kind": "added",
+        "en": "Added 12 campaign challenges for Pazaak, crafting, lockpicking and traps. Story and Story+ now have 24 campaign achievements and 11 event achievements.",
+        "ru": "Добавили 12 испытаний за пазак, ремесло, взлом и ловушки. В Story и Story+ теперь 24 достижения кампании и 11 событийных.",
+        "uk": "Додали 12 випробувань за пазак, ремесло, злам і пастки. У Story та Story+ тепер 24 досягнення кампанії та 11 подієвих."
+      },
+      {
+        "kind": "added",
+        "en": "New achievements appear one at a time on the HUD. Open the trophy beside Close in the Esc menu to check your progress. F8 still invites Steam friends during play.",
+        "ru": "Новые достижения появляются на экране по очереди. Нажмите на кубок рядом с «Закрыть» в меню Esc, чтобы посмотреть прогресс. F8 во время игры по-прежнему открывает приглашения Steam.",
+        "uk": "Нові досягнення з’являються на екрані по черзі. Натисніть кубок біля «Закрити» в меню Esc, щоб переглянути прогрес. F8 під час гри й надалі відкриває запрошення Steam."
+      },
+      {
+        "kind": "fixed",
+        "en": "Fixed a missing scene that could leave the party under house arrest on Telos. Adjusted the path out of the TSF armory to avoid getting stuck in the lockers.",
+        "ru": "Исправили пропуск сцены, из-за которого группа оставалась под домашним арестом на Телосе. Изменили маршрут из хранилища TSF, чтобы персонаж не застревал в шкафчиках.",
+        "uk": "Виправили пропуск сцени, через який група залишалася під домашнім арештом на Телосі. Змінили маршрут зі сховища TSF, щоб персонаж не застрягав у шафках."
+      },
+      {
+        "kind": "changed",
+        "en": "Leaving a session from the Esc menu now returns you to the main menu. Discord shows when you are playing Midnight Signal.",
+        "ru": "Выход из сессии через Esc теперь возвращает в главное меню. Discord показывает, когда вы играете в «Полуночный сигнал».",
+        "uk": "Вихід із сесії через Esc тепер повертає до головного меню. Discord показує, коли ви граєте в «Опівнічний сигнал»."
+      },
+      {
+        "kind": "improved",
+        "en": "Russian game text coverage has reached 89.60%.",
+        "ru": "Русификация игрового текста достигла 89,60%.",
+        "uk": "Російський переклад ігрового тексту сягнув 89,60%."
+      }
+    ]
+  },
+  {
+    "version": "0.5.2",
+    "date": "2026-12-12",
+    "entries": [
+      {
+        "kind": "fixed",
+        "en": "F8 now opens Achievements in the main menu. During a Steam session, F8 still invites friends.",
+        "ru": "В главном меню F8 теперь открывает достижения. Во время игры через Steam клавиша по-прежнему открывает приглашения для друзей.",
+        "uk": "У головному меню F8 тепер відкриває досягнення. Під час гри через Steam клавіша й надалі відкриває запрошення для друзів."
+      },
+      {
+        "kind": "fixed",
+        "en": "Fixed the unresponsive buttons and extra Cancel button when deleting a Midnight Signal save in Story and Story+. OK deletes the selected save. Cancel or Esc keeps it.",
+        "ru": "В Story и Story+ исправлено окно удаления сохранений «Полуночного сигнала». Лишняя кнопка исчезла. «ОК» удаляет выбранное сохранение, а «Отмена» или Esc закрывает окно без удаления.",
+        "uk": "У Story та Story+ виправлено вікно видалення збережень «Опівнічного сигналу». Зайва кнопка зникла. «ОК» видаляє вибране збереження, а «Скасувати» або Esc закриває вікно без видалення."
+      }
+    ]
+  },
+  {
+    "version": "0.5.1",
+    "date": "2026-12-12",
+    "entries": [
+      {
+        "kind": "added",
+        "en": "New Midnight Signal runs now start in a waiting lobby. Invite your friends, wait for every guest to ready up, then start the intro together. The host needs at least one guest.",
+        "ru": "Новая миссия «Полуночный сигнал» начинается в лобби. Пригласите друзей и дождитесь готовности всех гостей. Хост запускает вступление для всей группы. Нужен хотя бы один гость.",
+        "uk": "Нова місія «Опівнічний сигнал» починається в лобі. Запросіть друзів і дочекайтеся готовності всіх гостей. Хост запускає вступ для всієї групи. Потрібен хоча б один гість."
+      },
+      {
+        "kind": "changed",
+        "en": "Continue Mission loads the saved outpost directly. Friends can join the running session as usual.",
+        "ru": "При продолжении миссии загружается сохранённая игра без ожидания в лобби. Друзья подключаются как обычно.",
+        "uk": "Під час продовження місії збережена гра завантажується без очікування в лобі. Друзі приєднуються як завжди."
+      },
+      {
+        "kind": "added",
+        "en": "New rescue crews start with an Ubese environmental suit and a Bothan perception visor. Campaign gear is unchanged.",
+        "ru": "Новые участники спасательной группы получают защитный костюм убезийцев и ботанский визор. Экипировка кампании не меняется.",
+        "uk": "Нові учасники рятувальної групи отримують захисний костюм убезійців і ботанський візор. Спорядження кампанії не змінюється."
+      }
+    ]
+  },
+  {
+    "version": "0.5.0",
+    "date": "2026-12-12",
+    "entries": [
+      {
+        "kind": "added",
+        "en": "Open the trophy in the main menu or press F8 to track 23 achievements in Story and Story+. Campaign and Events each have their own tab and progress counter.",
+        "ru": "Нажмите на кубок в главном меню или F8, чтобы увидеть 23 достижения Story и Story+. На вкладках «Кампания» и «События» прогресс считается отдельно.",
+        "uk": "Натисніть на кубок у головному меню або F8, щоб переглянути 23 досягнення Story та Story+. Вкладки «Кампанія» та «Події» мають окремі лічильники."
+      },
+      {
+        "kind": "added",
+        "en": "Earn campaign achievements together by exploring new locations, updating the quest journal, picking locks and disarming traps. Previously earned event achievements carry over.",
+        "ru": "Получайте достижения вместе за посещение локаций, обновление журнала заданий, взлом дверей и обезвреживание ловушек. Полученные награды событий сохраняются.",
+        "uk": "Здобувайте досягнення разом за відвідування локацій, оновлення журналу завдань, злам дверей і знешкодження пасток. Здобуті нагороди подій зберігаються."
+      },
+      {
+        "kind": "added",
+        "en": "Midnight Signal now includes a gnome side story, Secret Santa, a snowball challenge with R7, friendly Pazaak, dancing, droid races and a group photo.",
+        "ru": "В «Полуночном сигнале» появились история гномов, «Тайный Санта», снежки с Р7, дружеский пазаак, танцы, гонки дроидов и общее фото.",
+        "uk": "У «Опівнічному сигналі» з’явилися історія гномів, «Таємний Санта», сніжки з Р7, дружній пазаак, танці, перегони дроїдів і спільне фото."
+      },
+      {
+        "kind": "improved",
+        "en": "Updated the shuttle approach, blizzard, holiday hall and mission audio. Prepare the broadcast in advance and return for the finale on December 31.",
+        "ru": "Обновлены сцена посадки шаттла, метель, праздничный зал и звук миссии. Подготовьте эфир заранее и вернитесь к финалу 31 декабря.",
+        "uk": "Оновлено сцену посадки шатла, хуртовину, святкову залу та звук місії. Підготуйте ефір заздалегідь і поверніться на фінал 31 грудня."
+      },
+      {
+        "kind": "fixed",
+        "en": "Fixed combat stance synchronization so guests see party members enter and leave combat correctly.",
+        "ru": "Исправлена синхронизация боевой стойки. Гости видят, как напарники принимают боевую стойку и возвращаются в обычную.",
+        "uk": "Виправлено синхронізацію бойової стійки. Гості бачать, як напарники переходять у бойову стійку й повертаються до звичайної."
+      }
+    ]
+  },
+  {
+    "version": "0.4.56",
+    "date": "2026-12-11",
+    "entries": [
+      {
+        "kind": "added",
+        "en": "Midnight Signal is available from the game’s main menu in Story and Story+. The host starts the mission and invites friends to restore an outpost in a blizzard, guide the last shuttle to safety and prepare a New Year broadcast.",
+        "ru": "«Полуночный сигнал» доступен из главного меню игры в Story и Story+. Хост запускает миссию и приглашает друзей. Вместе вы восстановите аванпост в метель, поможете последнему шаттлу сесть и подготовите новогодний эфир.",
+        "uk": "«Опівнічний сигнал» доступний із головного меню гри в Story і Story+. Хост запускає місію та запрошує друзів. Разом ви відновите аванпост у хуртовину, допоможете останньому шатлу сісти й підготуєте новорічний ефір."
+      },
+      {
+        "kind": "added",
+        "en": "The mission uses separate saves. Its finale opens on December 31 at 18:00 and closes on January 5 at 00:00, Vilnius time. Earlier chapters can be played before the finale opens.",
+        "ru": "У миссии отдельные сохранения. Финал откроется 31 декабря в 18:00 и будет доступен до 5 января, 00:00 по Вильнюсу. Предыдущие главы можно пройти заранее.",
+        "uk": "Місія має окремі збереження. Фінал відкриється 31 грудня о 18:00 і буде доступний до 5 січня, 00:00 за Вільнюсом. Попередні розділи можна пройти заздалегідь."
+      }
+    ]
+  },
+  {
+    "version": "0.4.55",
+    "date": "2026-12-10",
+    "entries": [
+      {
+        "kind": "added",
+        "en": "World Texture Clarity makes nearby walls, floors and other room surfaces easier to read. It increases local contrast while keeping normal filtering at a distance.",
+        "ru": "Настройка «Чёткость текстур мира» делает детали стен, полов и других поверхностей заметнее вблизи. Контраст повышается только рядом с камерой, а вдалеке действует обычная фильтрация.",
+        "uk": "Налаштування «Чіткість текстур світу» робить деталі стін, підлоги й інших поверхонь помітнішими зблизька. Контраст підвищується лише поруч із камерою, а вдалині діє звичайна фільтрація."
+      },
+      {
+        "kind": "improved",
+        "en": "Volumetric Light now offers Off, Standard and High. High samples light and haze more densely and keeps the sampling pattern stable when the camera is still.",
+        "ru": "У объёмного света теперь три режима: выключено, обычное и высокое качество. Высокое качество точнее рассчитывает лучи и дымку, уменьшая мерцание при неподвижной камере.",
+        "uk": "Об’ємне світло тепер має три режими: вимкнено, звичайна і висока якість. Висока якість точніше розраховує промені й серпанок, зменшуючи мерехтіння за нерухомої камери."
+      },
+      {
+        "kind": "added",
+        "en": "Water Quality offers Standard and High. High adds animated ripples and makes existing reflections stronger at shallow viewing angles. The new graphics options apply immediately and are saved per player.",
+        "ru": "В настройке «Качество воды» есть обычный и высокий режимы. Высокий добавляет движущуюся рябь и усиливает отражения под острым углом. Новые настройки графики применяются сразу и сохраняются у каждого игрока отдельно.",
+        "uk": "У налаштуванні «Якість води» є звичайний і високий режими. Високий додає рухомі брижі та підсилює відбиття під гострим кутом. Нові налаштування графіки застосовуються одразу та зберігаються окремо для кожного гравця."
+      }
+    ]
+  },
+  {
+    "version": "0.4.54",
+    "date": "2026-12-10",
+    "entries": [
+      {
+        "kind": "improved",
+        "en": "Russian game text coverage increased from 20.63% to 30.29% (+9.66 percentage points). The update adds 6,967 translated entries across dialogue, equipment, combat, journals and terminal interactions.",
+        "ru": "Покрытие русского перевода выросло с 20,63% до 30,29% (+9,66 п. п.). Добавлено 6 967 переведённых записей, включая диалоги, описания экипировки, боевые сообщения, журнал и команды терминалов.",
+        "uk": "Частка ігрового тексту, перекладеного російською, зросла з 20,63% до 30,29% (+9,66 в. п.). Додано 6 967 перекладених записів, зокрема діалоги, описи спорядження, бойові повідомлення, журнал і команди терміналів."
+      },
+      {
+        "kind": "fixed",
+        "en": "Fixed garbled Russian text in Join Co-op, the pause menu lobby button and the lobby player list, including player counts and open slots.",
+        "ru": "Исправлено отображение кириллицы в меню подключения, на кнопке лобби в меню паузы и в списке игроков, включая счётчики игроков и свободных мест.",
+        "uk": "Виправлено відображення російських літер у меню підключення, на кнопці лобі в меню паузи та в списку гравців, зокрема в лічильниках гравців і вільних місць."
+      },
+      {
+        "kind": "improved",
+        "en": "The launcher now uses %LOCALAPPDATA%\\Forcebond-coop for Co-op data. It migrates existing saves and settings when the previous installation is ready to move.",
+        "ru": "Данные Co-op теперь хранятся в %LOCALAPPDATA%\\Forcebond-coop. Лаунчер переносит сохранения и настройки, когда файлы прежней установки освобождаются.",
+        "uk": "Дані Co-op тепер зберігаються в %LOCALAPPDATA%\\Forcebond-coop. Лаунчер переносить збереження й налаштування, коли файли попередньої інсталяції звільняються."
+      },
+      {
+        "kind": "fixed",
+        "en": "Companions keep manually queued orders when the host changes characters during combat. Lockpicking animations end after the attempt, and successful attempts run the original unlock scripts.",
+        "ru": "Спутники сохраняют ручные команды при смене персонажа во время боя. Анимация взлома завершается после попытки, а успешный взлом запускает сценарий открытия.",
+        "uk": "Супутники зберігають ручні команди під час зміни персонажа в бою. Анімація злому завершується після спроби, а успішний злом запускає сценарій відкриття."
+      },
+      {
+        "kind": "fixed",
+        "en": "Skipping dialogue gives actors up to three seconds to finish scripted movement before the next line starts.",
+        "ru": "При пропуске реплики участники сцены получают до трёх секунд, чтобы закончить движение перед следующей репликой.",
+        "uk": "Під час пропуску репліки учасники сцени отримують до трьох секунд, щоб завершити рух перед наступною реплікою."
+      }
+    ]
+  },
+  {
+    "version": "0.4.53",
+    "date": "2026-12-10",
+    "entries": [
+      {
+        "kind": "fixed",
+        "en": "Removed automatic overrides on both Harbinger consoles. Choose slicing or repair, spend supplies and complete the original objectives for 250 XP each. Both players earned 500 XP across the two objectives in Story+.",
+        "ru": "Убрано автоматическое прохождение обоих терминалов «Предвестника». Снова можно выбрать взлом или ремонт. За скачивание карт и открытие технического отсека начисляется по 250 опыта. В Story+ оба игрока получили по 500 опыта.",
+        "uk": "Прибрано автоматичне проходження обох терміналів «Провісника». Знову доступні злам і ремонт. Завантаження карт і відкриття технічного відсіку дають по 250 досвіду. У Story+ обидва гравці отримали по 500 досвіду."
+      },
+      {
+        "kind": "fixed",
+        "en": "Computer and Repair options now respect untrained use in the game data. Terminals show the operator’s effective skills. Story+ guests need their own supplies.",
+        "ru": "Терминалы учитывают возможность применять навыки без вложенных очков и показывают итоговые значения. В Story+ гостю нужны собственные расходники.",
+        "uk": "Термінали враховують можливість застосовувати навички без вкладених очок і показують підсумкові значення. У Story+ гостю потрібні власні матеріали."
+      },
+      {
+        "kind": "fixed",
+        "en": "Fixed the Peragus turret shots expiring near the Ebon Hawk before reaching distant Sith.",
+        "ru": "Исправлены выстрелы турели на Перагусе, которые зависали возле корабля и не долетали до дальних целей.",
+        "uk": "Виправлено постріли турелі на Перагусі, які зависали біля корабля й не долітали до віддалених цілей."
+      },
+      {
+        "kind": "fixed",
+        "en": "Letting every Sith board could leave one nonexistent enemy on the counter. Defeating the last boarder now advances the story. The HUD shows the remaining count instead of <CUSTOM30>.",
+        "ru": "Если пропустить всех ситхов на борт, счётчик мог зависнуть на одном несуществующем враге. Теперь после последнего противника сюжет продолжается. Вместо <CUSTOM30> выводится число оставшихся врагов.",
+        "uk": "Якщо пропустити всіх ситхів на борт, лічильник міг застрягти на одному неіснуючому ворогові. Тепер після останнього ворога сюжет триває. Замість <CUSTOM30> показано кількість ворогів."
+      },
+      {
+        "kind": "fixed",
+        "en": "Restored Kreia and Atton’s story conversations after Peragus so the galaxy map can unlock for Telos. If already stuck aboard, speak to Kreia and then Atton.",
+        "ru": "Восстановлены сюжетные диалоги после Перагуса. Если карта заблокирована во время перелёта на Телос, поговорите с Креей, затем с Аттоном.",
+        "uk": "Відновлено сюжетні діалоги після Перагуса. Якщо карту заблоковано під час перельоту на Телос, поговоріть із Креєю, потім з Аттоном."
+      },
+      {
+        "kind": "fixed",
+        "en": "Fixed two Telos detention stalls. Grenn can speak across the cell barrier on arrival and resume the story after the fight with Batu Rem.",
+        "ru": "Исправлены две остановки сюжета на Телосе. Гренн начинает разговор через барьер камеры и продолжает диалог после боя с Бату Ремом.",
+        "uk": "Виправлено дві зупинки сюжету на Телосі. Гренн починає розмову через бар’єр камери й продовжує діалог після бою з Бату Ремом."
+      },
+      {
+        "kind": "fixed",
+        "en": "Fixed missing player level data that could leave Peragus floating mines dealing no damage.",
+        "ru": "Исправлено определение уровня героя, из-за которого летающие мины на Перагусе могли не наносить урон.",
+        "uk": "Виправлено визначення рівня героя, через яке летючі міни на Перагусі могли не завдавати шкоди."
+      }
+    ]
+  },
+  {
+    "version": "0.4.52",
+    "entries": [
+      {
+        "kind": "changed",
+        "en": "Updated the Roleplay tab and its separate access settings.",
+        "ru": "Обновлены вкладка Roleplay и отдельные настройки доступа к режиму.",
+        "uk": "Оновлено вкладку Roleplay та окремі налаштування доступу до режиму."
+      }
+    ],
+    "date": "2026-12-07"
+  },
+  {
+    "version": "0.4.51",
+    "date": "2026-12-05",
+    "entries": [
+      {
+        "kind": "fixed",
+        "en": "At the end of Peragus, boarding the Ebon Hawk now puts the host at the turret after the cinematic. Turret shots hit the boarding Sith, and companions stay out of the hangar view on both screens.",
+        "ru": "В финале Перагуса после ролика хост получает управление турелью «Чёрного ястреба». Выстрелы попадают по ситхам, а спутники скрыты из вида ангара у хоста и гостя.",
+        "uk": "У фіналі Перагуса після ролика хост керує туреллю «Чорного яструба». Постріли влучають у ситхів, а супутників приховано з виду ангара в хоста й гостя."
+      },
+      {
+        "kind": "changed",
+        "en": "In Story and Story+, the host controls turret events while guests watch. The top-right label also shows who is playing Pazaak or steering a swoop race.",
+        "ru": "В Story и Story+ турелью управляет хост, а гости наблюдают. Справа вверху также видно, кто играет в пазаак или управляет свупом.",
+        "uk": "У Story і Story+ туреллю керує хост, а гості спостерігають. Угорі праворуч також видно, хто грає в пазаак або керує свупом."
+      },
+      {
+        "kind": "changed",
+        "en": "The player who starts the NPC conversation plays Pazaak. Guests play without a wager, using their saved side deck or cards from the campaign collection. The player who starts a swoop race steers it.",
+        "ru": "В пазаак играет тот, кто начал разговор с NPC. Гость играет без ставки с сохранённой колодой или картами из коллекции кампании. Свупом управляет тот, кто запустил гонку.",
+        "uk": "У пазаак грає той, хто почав розмову з NPC. Гість грає без ставки зі збереженою колодою або картами з колекції кампанії. Свупом керує той, хто розпочав перегони."
+      },
+      {
+        "kind": "fixed",
+        "en": "Russian game text coverage reached 20.63% (+3.65 percentage points).",
+        "ru": "Русский перевод игры — 20,63% (+3,65 п. п.).",
+        "uk": "Російський переклад гри — 20,63% (+3,65 в. п.)."
+      },
+      {
+        "kind": "changed",
+        "en": "The co-op network protocol has changed. Everyone in the session needs the same updated build.",
+        "ru": "Сетевой протокол изменился. Всем участникам сессии нужна одинаковая обновлённая сборка.",
+        "uk": "Мережевий протокол змінився. Усім учасникам сесії потрібна однакова оновлена збірка."
+      }
+    ]
+  },
+  {
+    "version": "0.4.50",
+    "date": "2026-12-05",
+    "entries": [
+      {
+        "kind": "fixed",
+        "en": "Boarding the Ebon Hawk now opens the boarding dialogue even if you hold a movement key while stepping onto the ramp.",
+        "ru": "Диалог посадки на «Чёрный ястреб» теперь открывается, даже если на трапе удерживать клавишу движения.",
+        "uk": "Діалог посадки на «Чорний яструб» тепер відкривається, навіть якщо на трапі утримувати клавішу руху."
+      },
+      {
+        "kind": "fixed",
+        "en": "Terminal dialogue scripts use the current operator consistently when checking skills and locating supplies.",
+        "ru": "Скрипты терминалов используют текущего оператора при проверке навыков и поиске расходников.",
+        "uk": "Скрипти терміналів використовують поточного оператора під час перевірки навичок і пошуку витратних матеріалів."
+      },
+      {
+        "kind": "fixed",
+        "en": "Russian game text coverage reached 16.98% (+0.17 percentage points).",
+        "ru": "Русский перевод игры — 16,98% (+0,17 п. п.).",
+        "uk": "Російський переклад гри — 16,98% (+0,17 в. п.)."
+      },
+      {
+        "kind": "fixed",
+        "en": "Characters run toward distant loot or terminals and walk the last two metres before interacting.",
+        "ru": "При автоподходе к далёкому луту или терминалу персонаж бежит, а за два метра до дистанции взаимодействия переходит на шаг.",
+        "uk": "Під час автоматичного підходу до далекої здобичі чи термінала персонаж біжить, а за два метри до відстані взаємодії переходить на крок."
+      },
+      {
+        "kind": "fixed",
+        "en": "Loading an older KOTOR II save now skips blank party inventory records without a template, name, or tag.",
+        "ru": "При загрузке старых сохранений KOTOR II пропускаются пустые записи общего инвентаря без шаблона, имени и тега.",
+        "uk": "Під час завантаження старих збережень KOTOR II пропускаються порожні записи спільного інвентаря без шаблону, імені й тегу."
+      },
+      {
+        "kind": "fixed",
+        "en": "Nearby idle enemies in co-op can join a fight if they see a player shoot an ally of their faction.",
+        "ru": "В коопе ближайшие свободные противники могут вступить в бой, если видят, как игрок стреляет по их союзнику.",
+        "uk": "У кооперативі найближчі вільні супротивники можуть вступити в бій, якщо бачать, як гравець стріляє в їхнього союзника."
+      }
+    ]
+  },
+  {
+    "version": "0.4.49",
+    "date": "2026-12-05",
+    "entries": [
+      {
+        "kind": "fixed",
+        "en": "Removed the retired process-injection code from the Windows launcher. Force Bond continues to launch OdysseyMP directly. This removes unused code that could contribute to Windows Defender false positives.",
+        "ru": "Из лаунчера Windows удалён устаревший код загрузки модуля в процесс оригинальной игры. Force Bond по-прежнему запускает OdysseyMP напрямую. Удалённый код мог способствовать ложным срабатываниям Windows Defender.",
+        "uk": "З лаунчера Windows видалено застарілий код завантаження модуля в процес оригінальної гри. Force Bond і далі запускає OdysseyMP безпосередньо. Видалений код міг сприяти хибним спрацюванням Windows Defender."
+      }
+    ]
+  },
+  {
     "version": "0.4.38",
     "date": "2026-12-05",
     "entries": [
@@ -141,10 +543,30 @@
     "version": "0.4.35",
     "date": "2026-12-02",
     "entries": [
-      {"kind":"fixed","en":"Fixed the Peragus crash after the two assassins appear. Their scripted Stealth action now runs when they have no optional item equipped.","ru":"Исправлен вылет на Перагусе после появления двух ассасинов. Их скрипт скрытности теперь работает без необязательного предмета.","uk":"Виправлено виліт на Перагусі після появи двох асасинів. Їхній скрипт скритності тепер працює без необов’язкового предмета."},
-      {"kind":"fixed","en":"In Story, terminal scripts now find computer spikes in the shared inventory when a guest operates the Harbinger navicomputer.","ru":"В Story скрипты терминалов видят программы вторжения в общем инвентаре, когда навигационным компьютером Предвестника управляет гость.","uk":"У Story скрипти терміналів бачать програми вторгнення в спільному інвентарі, коли навігаційним комп’ютером Предвісника керує гість."},
-      {"kind":"changed","en":"The main menu highlights Join Co-op. The pause menu shows Manage Lobby with a player count for hosts and Co-op Session for guests. The Steam lobby lists connected players and puts Invite Friends first.","ru":"В главном меню выделена кнопка входа в кооператив. В меню паузы хост видит управление лобби и число игроков, а гость видит свою сессию. В лобби Steam отображаются подключённые игроки, а приглашение друзей стоит первым.","uk":"У головному меню виділено кнопку входу в кооператив. У меню паузи хост бачить керування лобі та кількість гравців, а гість бачить свою сесію. У лобі Steam показано підключених гравців, а запрошення друзів стоїть першим."},
-      {"kind":"changed","en":"Key Mapping now calls the chat binding Co-op Chat. Pings show distance and indicate the direction of off-screen markers.","ru":"В настройках управления клавиша чата подписана Co-op Chat. Пинги показывают расстояние и направление до меток за пределами экрана.","uk":"У налаштуваннях керування клавішу чату підписано Co-op Chat. Пінги показують відстань і напрямок до позначок за межами екрана."}
+      {
+        "kind": "fixed",
+        "en": "Fixed the Peragus crash after the two assassins appear. Their scripted Stealth action now runs when they have no optional item equipped.",
+        "ru": "Исправлен вылет на Перагусе после появления двух ассасинов. Их скрипт скрытности теперь работает без необязательного предмета.",
+        "uk": "Виправлено виліт на Перагусі після появи двох асасинів. Їхній скрипт скритності тепер працює без необов’язкового предмета."
+      },
+      {
+        "kind": "fixed",
+        "en": "In Story, terminal scripts now find computer spikes in the shared inventory when a guest operates the Harbinger navicomputer.",
+        "ru": "В Story скрипты терминалов видят программы вторжения в общем инвентаре, когда навигационным компьютером Предвестника управляет гость.",
+        "uk": "У Story скрипти терміналів бачать програми вторгнення в спільному інвентарі, коли навігаційним комп’ютером Предвісника керує гість."
+      },
+      {
+        "kind": "changed",
+        "en": "The main menu highlights Join Co-op. The pause menu shows Manage Lobby with a player count for hosts and Co-op Session for guests. The Steam lobby lists connected players and puts Invite Friends first.",
+        "ru": "В главном меню выделена кнопка входа в кооператив. В меню паузы хост видит управление лобби и число игроков, а гость видит свою сессию. В лобби Steam отображаются подключённые игроки, а приглашение друзей стоит первым.",
+        "uk": "У головному меню виділено кнопку входу в кооператив. У меню паузи хост бачить керування лобі та кількість гравців, а гість бачить свою сесію. У лобі Steam показано підключених гравців, а запрошення друзів стоїть першим."
+      },
+      {
+        "kind": "changed",
+        "en": "Key Mapping now calls the chat binding Co-op Chat. Pings show distance and indicate the direction of off-screen markers.",
+        "ru": "В настройках управления клавиша чата подписана Co-op Chat. Пинги показывают расстояние и направление до меток за пределами экрана.",
+        "uk": "У налаштуваннях керування клавішу чату підписано Co-op Chat. Пінги показують відстань і напрямок до позначок за межами екрана."
+      }
     ]
   },
   {

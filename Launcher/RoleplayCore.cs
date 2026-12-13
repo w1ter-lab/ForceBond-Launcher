@@ -115,11 +115,27 @@ internal static class RoleplayLaunch
         return args;
     }
 
-    public static System.Diagnostics.Process Start(RoleplayStore store, RoleplayStore.Installed install, string k2, string k1, string server, RoleplaySettings settings, Size? screen)
+    public static System.Diagnostics.Process Start(RoleplayStore store, RoleplayStore.Installed install, string k2, string k1, string server, RoleplaySettings settings, Size? screen, bool discord = false, bool official = false, bool waitForInvite = false)
     {
         string exe = Path.Combine(install.Path, "OdysseyMP.exe");
         Directory.CreateDirectory(store.UserData);
         var start = new System.Diagnostics.ProcessStartInfo(exe) { WorkingDirectory = store.UserData, UseShellExecute = false };
+        start.Environment.Remove("FORCEBOND_RP_WAIT_INVITE");
+        if (discord && waitForInvite) start.Environment["FORCEBOND_RP_WAIT_INVITE"] = "1";
+        start.Environment.Remove("FORCEBOND_RP_PARTY");
+        start.Environment.Remove("FORCEBOND_RP_LABEL");
+        if (discord)
+        {
+            string address = server.Trim().ToLowerInvariant();
+            start.Environment["FORCEBOND_RP_PARTY"] = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(address)));
+            string label = "Community server " + start.Environment["FORCEBOND_RP_PARTY"]![..8];
+            string alias = Path.Combine(store.Root, "roleplay-server-name.txt");
+            if (!official && File.Exists(alias)) {
+                string name = File.ReadAllText(alias).Trim();
+                if (name.Length > 0 && !name.Any(char.IsControl) && System.Text.Encoding.UTF8.GetByteCount(name) <= 80) label = name;
+            }
+            start.Environment["FORCEBOND_RP_LABEL"] = official ? "Force Bond Official Roleplay" : label;
+        }
         foreach (string arg in Arguments(install.Path, k2, k1, server, settings, screen)) start.ArgumentList.Add(arg);
         return System.Diagnostics.Process.Start(start) ?? throw new IOException("Roleplay could not be started.");
     }

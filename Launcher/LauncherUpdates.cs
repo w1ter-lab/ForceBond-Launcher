@@ -49,7 +49,7 @@ internal static class LauncherUpdates
     }
     public static async Task<byte[]> GetLimited(HttpClient client, string url, long limit, CancellationToken token, Action<long,long?>? progress = null)
     {
-        using var response = await BetaAccess.SendAsync(client, url, token);
+        using var response = await BetaAccess.SendAsync(client, url, token, authenticated: false);
         response.EnsureSuccessStatusCode();
         if (response.RequestMessage?.RequestUri?.Scheme != "https") throw new IOException("Update download left HTTPS.");
         long? length = response.Content.Headers.ContentLength;
@@ -64,16 +64,13 @@ internal static class LauncherUpdates
         }
         return output.ToArray();
     }
-    public static async Task CheckAsync(Form owner, CancellationToken cancellation)
+    public static async Task CheckAsync(Form owner, CancellationToken cancellation, bool manual = false)
     {
         if (!Source.Enabled || !BetaAccess.Configured) return;
         try
         {
             using var client = Client();
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation); deadline.CancelAfter(TimeSpan.FromSeconds(90));
-            await BetaAccess.Configuration(deadline.Token);
-            if (!BetaAccess.PublicMode && BetaAccess.Session() is null) { Log("DISCORD_SIGN_IN_REQUIRED_FOR_UPDATES"); return; }
-            deadline.CancelAfter(TimeSpan.FromSeconds(90));
             byte[] bytes = await GetLimited(client, BetaAccess.ManifestUrl, 4 * 1024 * 1024, deadline.Token);
             var signed = JsonSerializer.Deserialize<SignedRelease>(bytes, UpdateFiles.Json) ?? throw new IOException("Empty update response.");
             var manifest = UpdateFiles.Verify(signed, Source.PublicKeyPem);
@@ -82,14 +79,17 @@ internal static class LauncherUpdates
             offered = new Version(offered.Major, offered.Minor, offered.Build, Math.Max(0, offered.Revision));
             // A Workshop bootstrap has a launcher version but no engine payload yet.
             // Permit installing that same release; never offer an older release.
-            if (offered < current || (offered == current && OdysseyEngine.Available)) return;
+            if (offered < current || (offered == current && OdysseyEngine.Available)) {
+                if (manual && !owner.IsDisposed) MessageBox.Show(owner, L.T("No updates available."), "Force Bond");
+                return;
+            }
             if (owner.IsDisposed || cancellation.IsCancellationRequested) return;
             using var dialog = new UpdateWindow(manifest, signed);
             dialog.ShowDialog(owner);
             if (dialog.InstallStarted) owner.Close();
         }
         catch (OperationCanceledException) { Log("Update check cancelled or timed out; continuing offline."); }
-        catch (Exception ex) { Log(ex.Message); }
+        catch (Exception ex) { Log(ex.Message); if (manual && !owner.IsDisposed) MessageBox.Show(owner, L.T("Could not check for updates."), "Force Bond"); }
     }
     public static void Log(string message)
     {
@@ -125,7 +125,7 @@ internal sealed class UpdateWindow : UtilityWindow
                 download = timeout;
                 string zip = Path.Combine(directory, "package.zip");
                 // Stream to disk; packages must never be buffered in x86 process memory.
-                using (var response = await BetaAccess.SendAsync(client, manifest.PackageUrl, timeout.Token))
+                using (var response = await BetaAccess.SendAsync(client, manifest.PackageUrl, timeout.Token, authenticated: false))
                 {
                     response.EnsureSuccessStatusCode();
                     if (response.RequestMessage?.RequestUri?.Scheme != "https") throw new IOException("Update download left HTTPS.");

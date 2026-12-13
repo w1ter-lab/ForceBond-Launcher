@@ -74,7 +74,6 @@ internal sealed partial class LauncherForm
     private bool _rpLoaded, _rpLoadStarted, _rpBusy, _rpFeedFailed, _rpAccessBusy;
     private RoleplayAccessState _rpAccess = RoleplayAccessState.Checking;
     private DateTime _rpAccessChecked = DateTime.MinValue;
-    private bool AccessButtonVisible => _sessionProgress.RoleplaySelected || !BetaAccess.PublicMode;
     private string? _rpLastStatus;
     private DateTime _rpFeedChecked = DateTime.MinValue;
     // A screenshot run must never take the keyboard focus from whatever the player is doing.
@@ -88,8 +87,7 @@ internal sealed partial class LauncherForm
         if (_tagline is not null) _tagline.Text = rp ? "ONE GALAXY. YOUR STORY." : "ONE PARTY. ONE GALACTIC JOURNEY.";
         if (_modeLabel is not null) _modeLabel.Text = rp ? "ROLEPLAY" : "STEAM CO-OP";
         if (_modsButton is not null) _modsButton.Visible = !rp;
-        _accessButton.Visible = AccessButtonVisible; // Roleplay always needs the Discord sign-in, even in public release mode
-        _accessButton.Text = rp ? "ROLEPLAY ACCESS" : "BETA ACCESS";
+        _accessButton.Text = rp ? "ROLEPLAY ACCESS" : L.T("UPDATES");
         if (_chooseButton is not null) _chooseButton.Text = rp ? "CHANGE GAME FOLDERS" : "CHANGE GAME FOLDER";
         _pathLabel.Size = rp ? new Size(525, 36) : new Size(525, 24);
         _patchLog.Roleplay = rp; _patchLog.Reload();
@@ -321,6 +319,7 @@ internal sealed partial class LauncherForm
         }
     }
 
+    private bool _waitForRoleplayInvite;
     private async Task RoleplayPlayAsync()
     {
         _rpBusy = true; _playButton.Enabled = false; Process? game = null;
@@ -334,7 +333,12 @@ internal sealed partial class LauncherForm
             if (OdysseyEngine.FindRunningUnder(RoleplayApp.Store.Root) is Process existing) { existing.Dispose(); throw new InvalidOperationException("Roleplay is already running."); }
             SetStatus("Starting Roleplay...", Teal);
             var bounds = Screen.PrimaryScreen?.Bounds;
-            game = RoleplayLaunch.Start(RoleplayApp.Store, installed, games.K2!, games.K1!, RoleplayApp.Server, RoleplayApp.Settings(), bounds?.Size);
+            string server = RoleplayApp.Server;
+            bool discord = LauncherSettings.Load().DiscordEnabled;
+            if (_waitForRoleplayInvite && !discord) throw new InvalidOperationException("Enable Discord Rich Presence to accept a Roleplay invitation.");
+            game = RoleplayLaunch.Start(RoleplayApp.Store, installed, games.K2!, games.K1!, server, RoleplayApp.Settings(), bounds?.Size, discord,
+                string.Equals(server, RoleplayApp.Source.Server, StringComparison.OrdinalIgnoreCase), _waitForRoleplayInvite);
+            _waitForRoleplayInvite = false;
             await WaitForMainWindowAsync(game, _shutdown.Token);
             SetStatus("Roleplay started. Choose your character.", Teal);
         }

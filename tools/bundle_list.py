@@ -5,7 +5,7 @@ Usage: python tools/bundle_list.py <ForceBond.exe> [extract-dir]
 Used to check each bundled file on its own (for example with tools/defender_scan.ps1)
 when an antivirus flags a published single-file launcher or updater.
 """
-import os
+from pathlib import Path
 import struct
 import sys
 import zlib
@@ -49,21 +49,30 @@ def entries(data):
         yield name, TYPES.get(kind, str(kind)), offset, size, compressed
 
 
+def extraction_target(root, name):
+    parts = name.split("/")
+    if any(part in ("", ".", "..") or "\\" in part or ":" in part for part in parts):
+        raise ValueError(f"Invalid bundle entry path: {name!r}")
+    target = root.joinpath(*parts).resolve()
+    if not target.is_relative_to(root):
+        raise ValueError(f"Bundle entry resolves outside the destination: {name!r}")
+    return target
+
+
 def main():
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
     data = open(sys.argv[1], "rb").read()
-    out = sys.argv[2] if len(sys.argv) > 2 else None
+    out = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else None
     for name, kind, offset, size, compressed in entries(data):
         print(f"{size:>10} {kind:<18} {name}")
         if out:
             blob = data[offset:offset + (compressed or size)]
             if compressed:
                 blob = zlib.decompress(blob, -15)
-            target = os.path.join(out, *name.split("/"))
-            os.makedirs(os.path.dirname(target), exist_ok=True)
-            with open(target, "wb") as f:
-                f.write(blob)
+            target = extraction_target(out, name)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(blob)
 
 
 if __name__ == "__main__":

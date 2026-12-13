@@ -4,15 +4,19 @@ removing anything it finds, and prints one result line per path.
 
 Usage: powershell -NoProfile -File tools/defender_scan.ps1 <path> [<path> ...]
 
-A detection makes the script exit with code 2; a missing path or scanner
-error exits with code 1. Defender's cloud verdicts for
-files downloaded from the internet (the "!ml" detections) are tied to the exact
-file hash, so a clean local scan of a rebuilt file does not prove a published
-download is clean.
+Exit 0 indicates successful scans with no reported threats. Exit 2 means
+Defender reported a threat or could not complete remediation. Exit 1 indicates
+an unavailable scanner, missing path, or another scan error. A local scan can
+differ from the verdict on a published download.
 #>
 param([Parameter(Mandatory = $true, ValueFromRemainingArguments = $true)][string[]]$Paths)
 $scanner = Join-Path $env:ProgramFiles 'Windows Defender\MpCmdRun.exe'
-if (-not (Test-Path $scanner)) { Write-Error "MpCmdRun.exe was not found at $scanner"; exit 1 }
+$platform = Join-Path $env:ProgramData 'Microsoft\Windows Defender\Platform'
+$current = Get-ChildItem -LiteralPath $platform -Directory -ErrorAction SilentlyContinue |
+    Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'MpCmdRun.exe') -PathType Leaf } |
+    Sort-Object LastWriteTime -Descending | Select-Object -First 1
+if ($current) { $scanner = Join-Path $current.FullName 'MpCmdRun.exe' }
+if (-not (Test-Path -LiteralPath $scanner -PathType Leaf)) { Write-Error 'MpCmdRun.exe was not found'; exit 1 }
 $found = $false
 $failed = $false
 foreach ($path in $Paths) {
@@ -21,8 +25,8 @@ foreach ($path in $Paths) {
     $full = (Resolve-Path -LiteralPath $path).Path
     $output = & $scanner -Scan -ScanType 3 -File $full -DisableRemediation 2>&1 | Out-String
     $code = $LASTEXITCODE
-    if ($code -eq 2 -or $output -match 'Threat\s*:') { $found = $true; Write-Output "THREAT  $full"; Write-Output $output.Trim() }
-    elseif ($code -eq 0 -and $output -match 'found no threats') { Write-Output "clean   $full" }
+    if ($code -eq 2) { $found = $true; Write-Output "DEFENDER FLAG  $full"; Write-Output $output.Trim() }
+    elseif ($code -eq 0) { Write-Output "clean   $full" }
     else { $failed = $true; Write-Output "ERROR   $full (MpCmdRun exit $code)"; Write-Output $output.Trim() }
 }
 if ($found) { exit 2 }

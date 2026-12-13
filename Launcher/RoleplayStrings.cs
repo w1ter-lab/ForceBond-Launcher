@@ -8,7 +8,7 @@ internal static class RoleplayStrings
         ["ROLEPLAY ACCESS"] = ("ДОСТУП ДО ROLEPLAY", "ДОСТУП К ROLEPLAY"),
         ["Roleplay access"] = ("Доступ до Roleplay", "Доступ к Roleplay"),
         ["CONTINUE"] = ("ПРОДОВЖИТИ", "ПРОДОЛЖИТЬ"),
-        ["Roleplay is for the Syndicate Team. Sign in with Discord so the launcher can check your role. This is the same sign-in as Story and Story+."] = ("Roleplay призначений для команди Syndicate Team. Увійдіть через Discord, щоб лаунчер перевірив вашу роль. Це той самий вхід, що й для Story та Story+.", "Roleplay предназначен для команды Syndicate Team. Войдите через Discord, чтобы лаунчер проверил вашу роль. Это тот же вход, что и для Story и Story+."),
+        ["Roleplay is for the Syndicate Team. Sign in with Discord so the launcher can check your role."] = ("Roleplay призначений для команди Syndicate Team. Увійдіть через Discord, щоб лаунчер перевірив вашу роль.", "Roleplay предназначен для команды Syndicate Team. Войдите через Discord, чтобы лаунчер проверил вашу роль."),
         ["Sign in with Discord to check Roleplay access."] = ("Увійдіть через Discord, щоб перевірити доступ до Roleplay.", "Войдите через Discord, чтобы проверить доступ к Roleplay."),
         ["Roleplay access granted."] = ("Доступ до Roleplay підтверджено.", "Доступ к Roleplay подтверждён."),
         ["Could not verify Roleplay access. Check your connection and try again."] = ("Не вдалося перевірити доступ до Roleplay. Перевірте з’єднання та спробуйте ще раз.", "Не удалось проверить доступ к Roleplay. Проверьте соединение и попробуйте ещё раз."),

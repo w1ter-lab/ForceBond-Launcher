@@ -18,7 +18,75 @@ internal static class UpdateFiles
 {
     public const long MaxPackage = 768L * 1024 * 1024;
     public const long MaxExpanded = 1536L * 1024 * 1024;
-    public static string Root => Path.Combine(Environment.GetEnvironmentVariable("FORCEBOND_DATA_DIR") is { Length: > 0 } folder ? folder : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KOTOR2_Coop"), "Updates");
+    public static string Root => Path.Combine(DataDirectory, "Updates");
+    private static readonly Lazy<string> DefaultDirectory = new(() =>
+        MigrateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)));
+    public static string DataDirectory => Environment.GetEnvironmentVariable("FORCEBOND_DATA_DIR") is { Length: > 0 } custom
+        ? custom : DefaultDirectory.Value;
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "CreateHardLinkW", CharSet = System.Runtime.InteropServices.CharSet.Unicode, ExactSpelling = true)]
+    private static extern bool CreateHardLink(string path, string existing, IntPtr reserved);
+
+    private static void LinkBootstrap(string source, string target)
+    {
+        Directory.CreateDirectory(target);
+        foreach (var entry in new DirectoryInfo(source).EnumerateFileSystemInfos()) {
+            if ((entry.Attributes & FileAttributes.ReparsePoint) != 0) throw new IOException("Unexpected link in launcher package.");
+            string path = Path.Combine(target, entry.Name);
+            if (entry is DirectoryInfo) LinkBootstrap(entry.FullName, path);
+            else if (!OperatingSystem.IsWindows() || !CreateHardLink(path, entry.FullName, IntPtr.Zero)) File.Copy(entry.FullName, path);
+        }
+    }
+
+    internal static string MigrateDirectory(string parent)
+    {
+        if (string.IsNullOrEmpty(parent)) throw new IOException("Local application data unavailable.");
+        string old = Path.Combine(parent, "KOTOR2_Coop"), next = Path.Combine(parent, "Forcebond-coop");
+        using var gate = new System.Threading.Mutex(false, @"Local\ForceBondDataMigration");
+        try { gate.WaitOne(); } catch (System.Threading.AbandonedMutexException) { }
+        try
+        {
+            if (!Directory.Exists(old)) return next;
+            if (Directory.Exists(next) && File.Exists(Path.Combine(old, ".forcebond-bootstrap"))) return next;
+            if ((File.GetAttributes(old) & FileAttributes.ReparsePoint) != 0)
+                return string.Equals(Directory.ResolveLinkTarget(old, true)?.FullName, next, StringComparison.OrdinalIgnoreCase) ? next : old;
+            // Never merge independent saves or move an update during activation.
+            if (Directory.Exists(next) || File.Exists(Path.Combine(old, "Updates", "pending.json"))) return old;
+            // Older signed launchers reject junctions anywhere above Updates. Preserve
+            // their verified entry point as ordinary files sharing the same NTFS data.
+            string pointer = Path.Combine(old, "Updates", "current.json");
+            if (File.Exists(pointer)) {
+                string stage = Path.Combine(parent, ".forcebond-bootstrap-" + Guid.NewGuid().ToString("N"));
+                try {
+                    string version = Read<CurrentRelease>(pointer).Folder;
+                    if (!Regex.IsMatch(version, @"^version-[0-9a-f]{32}$")) return old;
+                    string source = Path.Combine(old, "Updates", version);
+                    NoLinks(source);
+                    string target = Path.Combine(stage, "Updates", version);
+                    LinkBootstrap(source, target);
+                    File.Copy(pointer, Path.Combine(stage, "Updates", "current.json"));
+                    File.WriteAllText(Path.Combine(stage, ".forcebond-bootstrap"), "User data moved to Forcebond-coop.");
+                    Directory.Move(old, next);
+                    try { Directory.Move(stage, old); }
+                    catch { Directory.Move(next, old); throw; }
+                    return next;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) {
+                    Console.Error.WriteLine(ex.Message);
+                    if (!Directory.Exists(old)) throw;
+                    return old;
+                }
+                finally {
+                    if (Directory.Exists(stage)) Directory.Delete(stage, true);
+                }
+            }
+            try { Directory.Move(old, next); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Console.Error.WriteLine(ex.Message); return old; }
+            return next;
+        }
+        finally { gate.ReleaseMutex(); }
+    }
+
     public static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true, WriteIndented = true };
     public static T Read<T>(string path) => JsonSerializer.Deserialize<T>(File.ReadAllBytes(path), Json) ?? throw new InvalidDataException("Invalid update data.");
     public static void WriteAtomic<T>(string path, T value)
